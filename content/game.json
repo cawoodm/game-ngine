@@ -1,0 +1,15 @@
+{
+  "title": "The Dark Ward",
+  "tagline": "Five lamps are out. One lamplighter is missing. You have his lantern.",
+  "begin": "Take up the lantern",
+  "resume": "Carry on",
+  "restart": "Start again",
+  "taken": "Taken: {item}",
+  "dropped": "Given up: {item}",
+  "satchel": "Satchel",
+  "satchelEmpty": "Nothing but lint and a spare wick.",
+  "help": "Swipe to walk, hold to steer. Tap a person or thing to use it.",
+  "map": "gallow-ward",
+  "player": "player",
+  "ambient": { "color": "#5f78b8", "intensity": 0.27 }
+}

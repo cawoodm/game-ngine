@@ -1,0 +1,8 @@
+{
+  "name": "Grave",
+  "sprite": { "frame": [32, 40] },
+  "solid": true,
+  "castsShadow": true,
+  "state": "old",
+  "states": { "old": { "frames": [0] }, "fresh": { "frames": [1] } }
+}

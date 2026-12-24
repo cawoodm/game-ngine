@@ -1,0 +1,34 @@
+{
+  "name": "game-ngine",
+  "version": "0.1.0",
+  "description": "Swipe-controlled noir medieval RPG with a shadow-casting lantern",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "art": "node tools/art.mjs",
+    "seed-map": "node tools/seed-map.mjs",
+    "postinstall": "patch-package"
+  },
+  "author": "Marc Cawood",
+  "dependencies": {
+    "@fontsource/im-fell-english": "5.3.1",
+    "@three-flatland/presets": "0.1.0-alpha.10",
+    "inkjs": "2.4.1",
+    "koota": "0.6.6",
+    "three": "0.185.1",
+    "three-flatland": "0.1.0-alpha.10"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.185.4",
+    "patch-package": "8.0.1",
+    "pngjs": "7.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,115 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, test } from 'vitest'
+import { loadContent } from '../tools/content'
+import { Session, type Save } from '../src/engine/session'
+
+const content = loadContent('content')
+const read = (f: string) => JSON.parse(readFileSync(`content/maps/${content.game.map}/${f}`, 'utf8'))
+
+/** Plays the real game with a scripted reader: `prefer` picks choices by their text. */
+function play(prefer: string[] = []) {
+  const log: string[] = [], toasts: string[] = []
+  const seen = { items: [] as string[], objective: '', ending: '' }
+  let last: Save | undefined
+  const s = new Session(content, read('map.tmj'), read('tiles.tsj'), {
+    say: async (l) => { log.push(l.speaker ? `${l.speaker}: ${l.text}` : l.text) },
+    choose: async (o) => { const i = o.findIndex((t) => prefer.some((p) => t.includes(p))); return i < 0 ? 0 : i },
+    toast: (t) => { toasts.push(t) }, bark: (e, t) => { log.push(`(${e.id}) ${t}`) },
+    finish: (t) => { seen.ending = t }, inventory: (i) => { seen.items = i }, objective: (t) => { seen.objective = t },
+  }, (save) => { last = save })
+  const settle = async () => {
+    for (let quiet = 0, n = 0; quiet < 3; n++) {
+      if (n > 4000) throw new Error('never settled')
+      s.update(0.05); await new Promise((r) => setImmediate(r))
+      quiet = s.script.busy || (!s.finished && !s.player.idle) ? 0 : quiet + 1
+    }
+  }
+  // Narration on the way stops the walk, as it does for a real player, so tap again until there.
+  const visit = async (id: string) => {
+    const e = s.world.get(id), me = s.player.self
+    const there = () => Math.abs(me.x - e.x) + Math.abs(me.y - e.y) <= e.w
+    for (let tries = 0; tries === 0 || (!there() && tries < 3); tries++) { expect(s.player.goTo(e.x, e.y), `no way to ${id}`).toBe(true); await settle() }
+  }
+  return { s, log, toasts, seen, settle, visit, save: () => last! }
+}
+const LAMPS = ['lamp_quay', 'lamp_bridge', 'lamp_inn', 'lamp_square', 'lamp_wall']
+
+async function toCellar(g: ReturnType<typeof play>) {
+  await g.s.start(); await g.settle()
+  for (const l of LAMPS) await g.visit(l)
+  for (const id of ['tobias', 'pip', 'brandt', 'ledger_page', 'vey', 'cellar_door']) await g.visit(id)
+}
+
+describe('the story', () => {
+  test('can be finished honestly', async () => {
+    const g = play(['Hand over'])
+    await toCellar(g)
+    expect(g.s.world.get('osric').visible).toBe(true)
+    expect(g.seen.items).toEqual(['LedgerPage'])
+    await g.visit('brandt')
+    expect(g.seen.ending).toBe('The lamps stay lit')
+  })
+  test('can be finished dishonestly', async () => {
+    const g = play(['Take the silver', 'Let him go'])
+    await toCellar(g); await g.visit('vey')
+    expect(g.seen.ending).toBe('A profitable dark')
+  })
+  test('can change its mind after taking the silver', async () => {
+    const g = play(['Take the silver', 'Go to the watch', 'Hand over', 'Put the silver'])
+    await toCellar(g); await g.visit('vey')
+    expect(g.seen.items).toContain('Silver')
+    await g.visit('brandt')
+    expect(g.seen.ending).toBe('The lamps stay lit')
+    expect(g.toasts).toContain('Given up: Purse of silver')
+  })
+  test('finding the page before asking Pip does not strand the player', async () => {
+    const g = play(['Hand over'])
+    await g.s.start(); await g.settle()
+    for (const l of LAMPS) await g.visit(l)
+    for (const id of ['brandt', 'ledger_page', 'vey', 'tobias', 'pip', 'vey', 'cellar_door', 'brandt']) await g.visit(id)
+    expect(g.seen.ending).toBe('The lamps stay lit')
+  })
+})
+
+describe('rules', () => {
+  test('the gate holds until every lamp is lit', async () => {
+    const g = play()
+    await g.s.start(); await g.settle()
+    const page = g.s.world.get('ledger_page')
+    expect(g.s.player.goTo(page.x, page.y)).toBe(false)
+    for (const l of LAMPS.slice(1)) await g.visit(l)
+    await g.visit('brandt')
+    expect(g.s.world.get('iron_gate').state).toBe('closed')
+    expect(g.log.at(-1)).toContain("That's 4 so far")
+  })
+  test('every person, prop and marker stands somewhere the player can use it', async () => {
+    const g = play(['Hand over'])
+    await toCellar(g)
+    for (const e of g.s.world.entities.values()) {
+      if (e.visible && !e.def.sprite === false && e.def.id !== 'player') expect(g.s.world.wall(e.x, e.y), e.id).toBe(false)
+      if (e.visible && g.s.script.handles(e.def.id, 'on_interact')) { expect(g.s.player.goTo(e.x, e.y), e.id).toBe(true); g.s.player.halt() }
+    }
+  })
+  test('a restored save carries on where it was, without repeating toasts', async () => {
+    const a = play()
+    await a.s.start(); await a.settle(); await a.visit('lamp_inn'); await a.visit('tobias')
+    const b = play()
+    b.s.restore(JSON.parse(JSON.stringify(a.save())))
+    expect(b.seen.items).toEqual(['Bread'])
+    expect(b.toasts).toEqual([])
+    expect(b.s.world.get('lamp_inn').state).toBe('lit')
+    expect(b.s.player.self.x).toBe(a.s.player.self.x)
+    await b.visit('pip')
+    expect(b.seen.objective).toContain('proof')
+  })
+  test('barks do not interrupt a run', async () => {
+    const g = play()
+    await g.s.start(); await g.settle()
+    const me = g.s.player.self
+    Object.assign(me, { x: 13, y: 28, px: 13, py: 28 })
+    g.s.player.go('right')
+    for (let i = 0; i < 40 && me.x < 23; i++) { g.s.update(0.05); g.s.update(0.05); g.s.update(0.05); await new Promise((r) => setImmediate(r)) }
+    expect(g.log.some((l) => l.startsWith('(pip)'))).toBe(true)
+    expect(me.x).toBe(23)
+  })
+})

@@ -1,0 +1,14 @@
+diff --git a/node_modules/three-flatland/dist/lights/OcclusionPass.js b/node_modules/three-flatland/dist/lights/OcclusionPass.js
+index ae41dfd..7c4f81b 100644
+--- a/node_modules/three-flatland/dist/lights/OcclusionPass.js
++++ b/node_modules/three-flatland/dist/lights/OcclusionPass.js
+@@ -219,7 +219,8 @@ var OcclusionPass = class {
+ function buildOcclusionMaterial(texture$1, tightMesh = false) {
+ 	const material = new MeshBasicNodeMaterial({ transparent: true });
+ 	const synth = tightMesh ? null : synthQuadNodes();
+-	if (synth) material.positionNode = synth.position;
++	// Leave positionNode unset: NodeMaterial applies it after instancing and would discard each
++	// instance's transform. The quad geometry already carries the same corner positions.
+ 	material.colorNode = Fn(() => {
+ 		const instanceUV = attribute("instanceUV", "vec4");
+ 		const flip = readFlip();

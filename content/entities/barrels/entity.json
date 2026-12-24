@@ -1,0 +1,1 @@
+{ "name": "Barrels", "sprite": { "frame": [32, 40] }, "solid": true, "castsShadow": true }

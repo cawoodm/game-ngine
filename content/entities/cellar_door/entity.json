@@ -1,0 +1,8 @@
+{
+  "name": "Cellar door",
+  "sprite": { "frame": [32, 32] },
+  "flat": true,
+  "solid": true,
+  "state": "locked",
+  "states": { "locked": { "frames": [0] }, "open": { "frames": [1] } }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Cellar key",
+  "item": "CellarKey",
+  "sprite": { "frame": [16, 16] },
+  "description": "Brass, and cold. Vey wiped it before he gave it to you."
+}

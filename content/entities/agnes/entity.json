@@ -1,0 +1,6 @@
+{
+  "name": "Sister Agnes",
+  "sprite": { "frame": [32, 48], "walks": true },
+  "solid": true,
+  "castsShadow": true
+}

@@ -1,0 +1,7 @@
+{
+  "name": "You",
+  "sprite": { "frame": [32, 48], "walks": true },
+  "fps": 8,
+  "solid": true,
+  "light": { "color": "#ffb765", "radius": 6.4, "intensity": 2.2, "flicker": 0.08, "offset": [0, 2] }
+}

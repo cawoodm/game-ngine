@@ -1,0 +1,66 @@
+// The contract between content/ and the engine.
+
+/** Everything the engine reports to scripts. Handlers are Ink stitches: `=== folder ===` / `= on_event`. */
+export const EVENTS = ['on_start', 'on_interact', 'on_enter', 'on_leave', 'on_near', 'on_use'] as const
+export type EventName = (typeof EVENTS)[number]
+
+export type Facing = 'down' | 'left' | 'right' | 'up'
+
+export interface LightDef {
+  color: string
+  /** Reach in tiles. */
+  radius: number
+  intensity: number
+  /** 0..1 amount of flame flicker. */
+  flicker?: number
+  /** Offset from the middle of the footprint, in pixels, y up. */
+  offset?: [number, number]
+  /** Whether solid things block this light. Default true. */
+  shadows?: boolean
+}
+
+export interface EntityState {
+  /** Frames to loop, or four rows of them for something that faces a direction. */
+  frames?: number[]
+  solid?: boolean
+  castsShadow?: boolean
+  light?: LightDef | null
+}
+
+export interface EntityDef extends EntityState {
+  id: string
+  name?: string
+  /** Frame size in pixels. `walks` sheets have rows down, left, right, up. */
+  sprite?: { frame: [number, number]; walks?: boolean }
+  fps?: number
+  /** Tiles away at which on_near fires. */
+  near?: number
+  /** Drawn flat on the ground, below anything standing. */
+  flat?: boolean
+  hidden?: boolean
+  /** Name of the Ink LIST item this folder describes, plus what the satchel shows. */
+  item?: string
+  description?: string
+  states?: Record<string, EntityState>
+  state?: string
+}
+
+export interface GameDef {
+  title: string
+  tagline: string
+  begin: string
+  resume: string
+  restart: string
+  /** Toasts for the satchel; {item} is replaced by the item's name. */
+  taken: string
+  dropped: string
+  satchel: string
+  satchelEmpty: string
+  help: string
+  map: string
+  player: string
+  /** Light that is everywhere. */
+  ambient: { color: string; intensity: number }
+}
+
+export interface Content { game: GameDef; entities: Record<string, EntityDef>; story: string }

@@ -1,0 +1,29 @@
+// Shared vocabulary. Everything the engine can do for a script is declared here.
+
+VAR self = ""        // the map object the current event is about
+VAR inventory = ()   // what the player carries; the satchel shows it
+VAR objective = ""   // shown at the top of the screen
+
+// Actions, carried out between lines in the order written
+EXTERNAL toast(text)
+EXTERNAL bark(id, text)          // a few words over someone's head; does not stop play
+EXTERNAL set_state(id, name)     // a state from that entity's entity.json
+EXTERNAL show(id)
+EXTERNAL hide(id)
+EXTERNAL face(id, direction)     // "up" "down" "left" "right" or "player"
+EXTERNAL walk_to(id, marker)     // waits for the walk to finish
+EXTERNAL wait(seconds)
+EXTERNAL finish(title, text)     // the end card
+
+// Questions
+EXTERNAL state(id)
+EXTERNAL count_state(type, name)
+
+=== function take(item)
+~ inventory += item
+
+=== function drop(item)
+~ inventory -= item
+
+=== function has(item)
+~ return inventory ? item

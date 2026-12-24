@@ -1,0 +1,97 @@
+// One playthrough: world, script and player wired together. Needs no browser.
+import type { Content, EventName, Facing } from './content'
+import { Player } from './player'
+import { Script, type Host, type Line } from './script'
+import { World, facingTo, type Entity, type SavedEntity, type TiledMap, type TiledTileset } from './world'
+
+export interface Interface {
+  say(line: Line): Promise<void>
+  choose(options: string[]): Promise<number>
+  toast(text: string): void
+  bark(e: Entity, text: string): void
+  finish(title: string, text: string): void
+  inventory(items: string[]): void
+  objective(text: string): void
+}
+export interface Save { version: 1; items: string[]; story: string; world: Record<string, SavedEntity> }
+
+export class Session implements Host {
+  readonly world: World
+  readonly script: Script
+  readonly player: Player
+  finished = false
+  private carried: string[] = []
+  private timers: { left: number; done: () => void }[] = []
+
+  constructor(readonly content: Content, map: TiledMap, tileset: TiledTileset, private readonly ui: Interface, private readonly saved: (s: Save) => void = () => {}) {
+    this.world = new World(map, tileset, content.entities)
+    this.script = new Script(content.story, this)
+    this.player = new Player(this.world, this.world.get(content.game.player), {
+      busy: () => this.finished || this.script.busy,
+      canInteract: (e) => this.script.handles(e.def.id, 'on_interact'),
+      send: (e, event) => { void this.send(e, event) },
+    })
+  }
+
+  private async send(e: Entity, event: EventName): Promise<void> {
+    if (!this.script.handles(e.def.id, event)) return
+    await this.script.send(e.def.id, event, e.id)
+    this.checkpoint()
+  }
+  checkpoint(): void {
+    if (!this.finished && !this.script.busy) this.saved({ version: 1, items: this.carried, story: this.script.save(), world: this.world.save() })
+  }
+
+  async start(): Promise<void> {
+    for (const e of this.world.entities.values()) await this.send(e, 'on_start')
+    this.player.lookAround()
+  }
+  restore(s: Save): void {
+    this.carried = s.items
+    this.script.restore(s.story)
+    this.world.restore(s.world)
+    this.player.lookAround()
+  }
+  useItem(item: string): void {
+    const def = Object.values(this.content.entities).find((d) => d.item === item)
+    if (def && !this.script.busy) void this.script.send(def.id, 'on_use').then(() => this.checkpoint())
+  }
+
+  update(dt: number): void {
+    const due = this.timers.filter((t) => (t.left -= dt) <= 0)
+    this.timers = this.timers.filter((t) => t.left > 0)
+    for (const t of due) t.done()
+    this.world.update(dt)
+    this.player.update()
+  }
+
+  // What scripts can do
+  say(line: Line) { this.player.halt(); return this.ui.say(line) }
+  choose(options: string[]) { this.player.halt(); return this.ui.choose(options) }
+  toast(text: string) { this.ui.toast(text) }
+  bark(id: string, text: string) { this.ui.bark(this.world.get(id), text) }
+  setState(id: string, state: string) { this.world.setState(id, state) }
+  getState(id: string) { return this.world.get(id).state }
+  countState(type: string, state: string) { return [...this.world.entities.values()].filter((e) => e.def.id === type && e.state === state).length }
+  show(id: string, visible: boolean) { this.world.get(id).visible = visible }
+  face(id: string, dir: Facing | 'player') {
+    const e = this.world.get(id)
+    e.facing = dir === 'player' ? facingTo(e, this.player.self) : dir
+  }
+  walkTo(id: string, marker: string) {
+    const to = this.world.markers.get(marker)
+    if (!to) throw new Error(`No marker called "${marker}" on this map`)
+    this.player.halt()
+    return this.world.walk(id, to)
+  }
+  wait(seconds: number) { this.player.halt(); return new Promise<void>((done) => { this.timers.push({ left: seconds, done }) }) }
+  finish(title: string, text: string) { this.finished = true; this.player.halt(); this.ui.finish(title, text) }
+  inventoryChanged(items: string[]) {
+    for (const i of items) if (!this.carried.includes(i)) this.ui.toast(this.content.game.taken.replace('{item}', this.itemName(i)))
+    for (const i of this.carried) if (!items.includes(i)) this.ui.toast(this.content.game.dropped.replace('{item}', this.itemName(i)))
+    this.carried = items
+    this.ui.inventory(items)
+  }
+  objectiveChanged(text: string) { this.ui.objective(text) }
+  private itemName(item: string) { return Object.values(this.content.entities).find((d) => d.item === item)?.name ?? item }
+}

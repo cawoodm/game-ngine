@@ -1,0 +1,6 @@
+{
+  "name": "Loaf of bread",
+  "item": "Bread",
+  "sprite": { "frame": [16, 16] },
+  "description": "Still warm. Somebody nearby is hungrier than you."
+}

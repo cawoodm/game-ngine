@@ -1,0 +1,8 @@
+{
+  "name": "Ledger page",
+  "sprite": { "frame": [16, 16] },
+  "flat": true,
+  "near": 2,
+  "item": "LedgerPage",
+  "description": "Oil bought, oil sold, and a third column in a smaller hand."
+}

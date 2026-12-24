@@ -1,0 +1,9 @@
+{
+  "name": "Chapel gate",
+  "sprite": { "frame": [64, 56] },
+  "state": "closed",
+  "states": {
+    "closed": { "frames": [0], "solid": true, "castsShadow": true },
+    "open": { "frames": [1], "solid": false, "castsShadow": true }
+  }
+}

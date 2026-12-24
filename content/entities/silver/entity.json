@@ -1,0 +1,6 @@
+{
+  "name": "Purse of silver",
+  "item": "Silver",
+  "sprite": { "frame": [16, 16] },
+  "description": "Heavier than it looks."
+}

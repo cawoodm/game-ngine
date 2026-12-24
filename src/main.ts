@@ -37,6 +37,16 @@ const settings = { // kept apart from the save, so that starting again keeps the
   write: (s: Settings) => { try { localStorage.setItem(SETTINGS, JSON.stringify(s)) } catch { /* private mode */ } },
 }
 
+/** ?debug lists what goes wrong on screen, for devices without a console. ?webgl avoids WebGPU. */
+const report = new URLSearchParams(location.search).has('debug') ? document.createElement('pre') : null
+if (report) {
+  report.id = 'report'
+  document.body.append(report)
+  const add = (...a: unknown[]) => { if (report.childElementCount < 12) { const p = document.createElement('div'); p.textContent = a.map((v) => (v instanceof Error ? v.message : String(v))).join(' ').slice(0, 600); report.append(p) } }
+  for (const kind of ['error', 'warn'] as const) { const plain = console[kind]; console[kind] = (...a: unknown[]) => { plain(...a); add(...a) } }
+  addEventListener('error', (e) => add(e.message))
+}
+
 async function main(): Promise<void> {
   document.title = content.game.title
   const chosen = settings.read()
@@ -94,6 +104,7 @@ async function main(): Promise<void> {
   }
   requestAnimationFrame(frame)
   $('loading').remove()
+  if (report) setInterval(() => { report.dataset.device = renderer.describe() }, 1000)
 
   if (import.meta.env.DEV) Object.assign(window, { session: () => session, renderer, audio })
 

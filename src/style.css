@@ -70,3 +70,5 @@ dialog::backdrop { background: #05060a99 }
 @keyframes rise { from { opacity: 0; translate: 0 8px } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
 @media (max-width: 520px) { .toasts { top: 122px } .box .portrait { width: 60px; height: 65px } .box { column-gap: 14px; padding: 14px 16px } .box .words { font-size: 20px } }
+#report { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; margin: 0; padding: 8px; max-height: 45%; overflow: auto; background: #000c; color: #fff; font: 12px/1.4 monospace; white-space: pre-wrap; user-select: text; -webkit-user-select: text }
+#report::before { content: attr(data-device) }

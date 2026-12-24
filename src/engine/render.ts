@@ -48,7 +48,7 @@ export class Renderer {
   private slow = 0
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly content: Content, private readonly base: string, private readonly mapFile: string) {
-    this.gpu = new WebGPURenderer({ canvas, antialias: false })
+    this.gpu = new WebGPURenderer({ canvas, antialias: false, forceWebGL: new URLSearchParams(location.search).has('webgl') })
     this.camera.position.z = 100
     this.flat = new Flatland({ clearColor: 0x05060a, aspect: 1 })
     this.flat.camera = this.camera
@@ -88,7 +88,7 @@ export class Renderer {
         if (layer.data.data.some((gid) => ids.includes(gid - t.firstGid))) vary(layer.material, t.texture, { w: t.imageWidth, h: t.imageHeight }, block)
       }
     }
-    this.flat.addPass(this.rain.pass)
+    this.flat.add(this.rain.mesh)
   }
 
   /** All entity sheets share one texture, so sprites of any kind sort against each other. */
@@ -144,6 +144,13 @@ export class Renderer {
     const s = this.sheets.get(def.id)!, [w, h] = def.sprite!.frame, A = this.atlas
     const px = s.x + (index % s.cols) * w, py = s.y + Math.floor(index / s.cols) * h
     return { name: `${def.id}:${index}`, x: px / A.w, y: 1 - (py + h) / A.h, width: w / A.w, height: h / A.h, sourceWidth: w, sourceHeight: h }
+  }
+
+  /** For fault reports: how this device is drawing. */
+  describe(): string {
+    const b = this.gpu.backend as unknown as { isWebGPUBackend?: boolean; gl?: WebGL2RenderingContext }
+    const card = b.gl?.getExtension('WEBGL_debug_renderer_info')
+    return `${b.isWebGPUBackend ? 'WebGPU' : 'WebGL 2'} ${card ? b.gl!.getParameter(card.UNMASKED_RENDERER_WEBGL) : ''}\ncanvas ${this.canvas.width} x ${this.canvas.height}, quality ${this.quality}, dpr ${devicePixelRatio}`
   }
 
   resize(): void {

@@ -1,0 +1,8 @@
+{
+  "name": "Mill wheel",
+  "sprite": { "frame": [40, 80] },
+  "solid": true,
+  "fps": 6,
+  "state": "still",
+  "states": { "still": { "frames": [0] }, "turning": { "frames": [0, 1, 2, 3], "sound": { "file": "millwheel/turn", "radius": 7, "volume": 0.7 } } }
+}

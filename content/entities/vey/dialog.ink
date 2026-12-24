@@ -37,7 +37,10 @@ Vey: So you have him. And I still have a boat at midnight, and a purse that woul
     ~ silver_taken = true
     Vey: Sensible. The river road is so much better lit than people think.
     + + [Let him go]
-        ~ finish("A profitable dark", "The boat went out at midnight. The purse was heavier than it looked. By spring the lamps were failing again, and Osric had stopped asking you why.")
+        ~ vey_free = true
+        ~ drop(LedgerPage)
+        ~ objective = ""
+        ~ travel("bright-wood", "A profitable dark", "The boat went out at midnight. The purse was heavier than it looked. By spring the lamps were failing again, and Osric had stopped asking you why.")
         -> DONE
     + + [Go to the watch all the same]
         Vey: Ah. Then I have paid for a most expensive lantern.

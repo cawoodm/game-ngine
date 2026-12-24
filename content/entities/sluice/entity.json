@@ -1,0 +1,8 @@
+{
+  "name": "Dam",
+  "sprite": { "frame": [40, 48] },
+  "solid": true,
+  "castsShadow": true,
+  "state": "shut",
+  "states": { "shut": { "frames": [0] }, "open": { "frames": [1], "sound": { "file": "canal/flow", "radius": 9, "volume": 0.9 } } }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Vey",
+  "sprite": { "frame": [32, 48], "walks": true },
+  "hidden": true,
+  "solid": true,
+  "castsShadow": true
+}

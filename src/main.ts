@@ -53,17 +53,22 @@ async function main(): Promise<void> {
   const audio = new Audio(content, base, chosen.volumes)
   const ui = new Ui($('ui'), content, chosen)
   addEventListener('unhandledrejection', (e) => { console.error(e.reason) })
-  const file = async <T,>(name: string): Promise<T> => {
-    const r = await fetch(`${base}content/maps/${content.game.map}/${name}`)
+  const file = async <T,>(scene: string, name: string): Promise<T> => {
+    const r = await fetch(`${base}content/maps/${scene}/${name}`)
     if (!r.ok) throw new Error(`Could not load ${name}`)
     return r.json() as Promise<T>
   }
   const renderer = new Renderer(canvas, content, base, MAP)
-  const [map] = await Promise.all([file<TiledMap & { tilesets: { source: string }[] }>(MAP), renderer.load()])
-  const tileset = await file<TiledTileset>(map.tilesets[0]!.source)
+  const load = async (id: string) => {
+    const def = content.scenes[id]
+    if (!def) throw new Error(`No scene called "${id}"`)
+    const [map, stage] = await Promise.all([file<TiledMap & { tilesets: { source: string }[] }>(id, MAP), renderer.prepare(def)])
+    return { def, map, stage, tileset: await file<TiledTileset>(id, map.tilesets[0]!.source) }
+  }
+  type Scene = Awaited<ReturnType<typeof load>>
 
-  let session: Session
-  const begin = () => { session = new Session(content, map, tileset, ui, (s) => store.write(s)); renderer.show(session.world); walkAtPace() }
+  let session: Session, scene: Scene
+  const begin = (s: Scene) => { scene = s; session = new Session(content, s.def.id, s.map, s.tileset, ui, keep); renderer.show(session.world, s.stage); walkAtPace() }
   const walkAtPace = () => { session.player.self.speed = (content.game.walkSpeed * chosen.pace) / 100 }
   const crop = (id: string, sx: number, sy: number, w: number, h: number) => {
     const sheet = renderer.sheets.get(id)
@@ -81,10 +86,21 @@ async function main(): Promise<void> {
     sound: (key, at) => audio.play(key, at, session.player.self),
     volume: (channel, v) => { audio.setVolume(channel, v); settings.write(chosen) },
     pace: () => { walkAtPace(); settings.write(chosen) },
-    restart: () => { store.clear(); location.reload() },
+    restart: () => { if (!trial) store.clear(); location.reload() },
+    travel: async () => {
+      const { onward } = session
+      if (!onward) throw new Error('The story has not said where to go')
+      begin(await load(onward.scene!))
+      session.restore(onward)
+    },
   }
 
-  begin()
+  // For writers: ?scene=<folder> begins there, with nothing carried over, and leaves the saved game alone.
+  const asked = new URLSearchParams(location.search).get('scene'), trial = asked && content.scenes[asked] ? asked : null
+  const keep = (s: Save) => { if (!trial) store.write(s) }
+  const save = trial ? null : store.read(), here = save?.scene ?? content.game.map
+  await renderer.load()
+  begin(await load(trial ?? (content.scenes[here] ? here : content.game.map)))
   renderer.resize()
   addEventListener('resize', () => renderer.resize())
   let last = performance.now()
@@ -99,7 +115,7 @@ async function main(): Promise<void> {
     if (session!.script.busy) talkedAt = now
     renderer.draw(Math.min(real, 0.2), session!.player.self)
     ui.follow()
-    audio.update(session!.world, session!.player.self)
+    audio.update(session!.world, session!.player.self, scene.def)
     requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame)
@@ -108,11 +124,16 @@ async function main(): Promise<void> {
 
   if (import.meta.env.DEV) Object.assign(window, { session: () => session, renderer, audio })
 
-  const save = store.read()
+  const afresh = async () => {
+    if (!trial) store.clear()
+    const first = trial ?? content.game.map
+    begin(scene.def.id === first ? scene : await load(first))
+    void session!.start()
+  }
   const how = await ui.title(!!save)
   if (how === 'resume' && save) {
-    try { session!.restore(save) } catch (e) { console.warn('Save does not fit this version; starting over', e); begin(); void session!.start() }
-  } else { store.clear(); void session!.start() }
+    try { session!.restore(save) } catch (e) { console.warn('Save does not fit this version; starting over', e); await afresh() }
+  } else await afresh()
 
   // Walking alone does not trigger a save, so keep the position when the page is put away.
   addEventListener('pagehide', () => session.checkpoint())

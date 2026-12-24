@@ -1,0 +1,1 @@
+{ "name": "Pond", "sprite": { "frame": [112, 104] }, "flat": true, "solid": true, "fps": 2, "state": "full", "states": { "full": { "frames": [0, 1] }, "low": { "frames": [2, 3] } } }

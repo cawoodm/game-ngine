@@ -1,0 +1,777 @@
+{
+ "type": "tileset",
+ "version": "1.10",
+ "tiledversion": "1.11.2",
+ "name": "wood",
+ "image": "tiles.png",
+ "imagewidth": 256,
+ "imageheight": 384,
+ "margin": 0,
+ "spacing": 0,
+ "tilewidth": 32,
+ "tileheight": 32,
+ "columns": 8,
+ "tilecount": 96,
+ "tiles": [
+  {
+   "id": 0,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "grass"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "canopy"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "properties": [
+    {
+     "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "properties": [
+    {
+     "name": "step",
+     "type": "string",
+     "value": "earth"
+    },
+    {
+     "name": "vary",
+     "type": "string",
+     "value": "path"
+    }
+   ]
+  }
+ ]
+}

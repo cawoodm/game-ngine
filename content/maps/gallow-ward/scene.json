@@ -1,0 +1,5 @@
+{
+  "ambient": { "color": "#5f78b8", "intensity": 0.27 },
+  "weather": "rain",
+  "sounds": { "music": { "file": "music", "volume": 1 }, "ambient": { "file": "rain", "volume": 0.55 } }
+}

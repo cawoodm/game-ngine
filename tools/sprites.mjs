@@ -86,7 +86,8 @@ export function character(k) {
   return s
 }
 
-const sheet = (w, h, frames) => { const s = new Surface(w * frames.length, h); frames.forEach((f, i) => { const c = new Surface(w, h); f(pen(c, 0, 0, false), c); c.outline(0.5); s.blit(c, i * w, 0) }); return s }
+/** Frames side by side. `rim` darkens the outline; 0 leaves it alone. */
+export const sheet = (w, h, frames, rim = 0.5) => { const s = new Surface(w * frames.length, h); frames.forEach((f, i) => { const c = new Surface(w, h); f(pen(c, 0, 0, false), c); if (rim) c.outline(rim); s.blit(c, i * w, 0) }); return s }
 const IRON = hex(0x565b69), WOOD = hex(0x6d5038), STONE = hex(0x7b7e89), GOLD = hex(0xc9a24e)
 
 function lamp(glass, flame) {

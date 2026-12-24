@@ -9,7 +9,7 @@
     "test": "vitest run",
     "art": "node tools/art.mjs",
     "sounds": "node tools/sounds.mjs",
-    "seed-map": "node tools/seed-map.mjs",
+    "seed-map": "node tools/seed-map.mjs; node tools/seed-wood.mjs",
     "postinstall": "patch-package"
   },
   "author": "Marc Cawood",

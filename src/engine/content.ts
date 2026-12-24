@@ -78,16 +78,29 @@ export interface GameDef {
   satchel: string
   satchelEmpty: string
   help: string
+  /** Button that goes on to the next scene. */
+  onward: string
+  /** The first scene: a folder in maps/. */
   map: string
   player: string
-  /** Light that is everywhere. */
-  ambient: { color: string; intensity: number }
   close: string
   /** Tiles per second. Players can adjust it. */
   walkSpeed: number
   settings: { title: string; sound: string; movement: string; walkSpeed: string } & Record<Channel, string>
-  /** Heard everywhere: music and ambient loop. The others play when an item changes hands. */
-  sounds?: { music?: SoundDef; ambient?: SoundDef; taken?: string; dropped?: string }
+  /** Heard when an item changes hands. */
+  sounds?: { taken?: string; dropped?: string }
 }
 
-export interface Content { game: GameDef; entities: Record<string, EntityDef>; story: string; /** Sound name to its file under content/. */ sounds: Record<string, string> }
+/** maps/<folder>/scene.json: the light, the air and the sounds of one map. */
+export interface SceneDef {
+  id: string
+  /** Light that is everywhere. */
+  ambient: { color: string; intensity: number }
+  /** Daylight. `from` points at the sun, y up; things with `castsShadow` throw a short shadow away from it. */
+  sun?: { color: string; intensity: number; from: [number, number] }
+  weather?: 'rain' | 'sunshine'
+  /** Loops heard everywhere. */
+  sounds?: { music?: SoundDef; ambient?: SoundDef }
+}
+
+export interface Content { game: GameDef; scenes: Record<string, SceneDef>; entities: Record<string, EntityDef>; story: string; /** Sound name to its file under content/. */ sounds: Record<string, string> }

@@ -1,5 +1,5 @@
 // Plays sounds from where they happen. The game is complete without it: every failure here is silence.
-import { CHANNELS, DEFAULT_VOLUME, type Channel, type Content, type SoundDef, type Volumes } from './content'
+import { CHANNELS, DEFAULT_VOLUME, type Channel, type Content, type SceneDef, type SoundDef, type Volumes } from './content'
 import type { Entity, World } from './world'
 
 interface Loop { source: AudioBufferSourceNode; gain: GainNode; pan: StereoPannerNode }
@@ -13,7 +13,7 @@ export class Audio {
   private readonly loops = new Map<string, Loop>()
   private touched = false
 
-  constructor(private readonly content: Content, base: string, private readonly volumes: Volumes) {
+  constructor(content: Content, base: string, private readonly volumes: Volumes) {
     for (const [key, path] of Object.entries(content.sounds)) this.files.set(key, fetch(`${base}content/${path}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null))
     // Browsers block sound until the first touch, click or key, and phones take it away again after a call or a
     // switch of app. So nothing is opened before then, and every later press checks. Safari counts touchend and
@@ -79,12 +79,15 @@ export class Audio {
   }
 
   /** Called every frame: keeps the loops matched to what can be heard. */
-  update(world: World, listener: Entity): void {
+  update(world: World, listener: Entity, scene: SceneDef): void {
     const ctx = this.ctx
     if (!ctx || ctx.state !== 'running') return
-    const { music, ambient } = this.content.game.sounds ?? {}
-    if (music) this.loop(':music', music, music.volume ?? 1, 0, 'music')
-    if (ambient) this.loop(':ambient', ambient, ambient.volume ?? 1, 0)
+    const { music, ambient } = scene.sounds ?? {}
+    // Named by file, so that a change of scene fades one out as the other comes in.
+    const wanted = new Set<string>(world.entities.keys())
+    if (music) { wanted.add(`:${music.file}`); this.loop(`:${music.file}`, music, music.volume ?? 1, 0, 'music') }
+    if (ambient) { wanted.add(`:${ambient.file}`); this.loop(`:${ambient.file}`, ambient, ambient.volume ?? 1, 0) }
+    for (const id of [...this.loops.keys()]) if (!wanted.has(id)) this.loop(id, null, 0, 0)
     for (const e of world.entities.values()) {
       const def = e.visible ? world.look(e).sound : null
       const { distance, side } = def ? bearing(e, listener) : { distance: 0, side: 0 }

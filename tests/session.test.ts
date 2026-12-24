@@ -4,14 +4,14 @@ import { loadContent } from '../tools/content'
 import { Session, type Save } from '../src/engine/session'
 
 const content = loadContent('content')
-const read = (f: string) => JSON.parse(readFileSync(`content/maps/${content.game.map}/${f}`, 'utf8'))
+const read = (f: string, scene = content.game.map) => JSON.parse(readFileSync(`content/maps/${scene}/${f}`, 'utf8'))
 
 /** Plays the real game with a scripted reader: `prefer` picks choices by their text. */
-function play(prefer: string[] = []) {
+function play(prefer: string[] = [], scene = content.game.map) {
   const sounds: string[] = [], log: string[] = [], toasts: string[] = []
   const seen = { items: [] as string[], objective: '', ending: '' }
   let last: Save | undefined
-  const s = new Session(content, read('map.tmj'), read('tiles.tsj'), {
+  const s = new Session(content, scene, read('map.tmj', scene), read('tiles.tsj', scene), {
     say: async (l) => { log.push(l.speaker ? `${l.speaker}: ${l.text}` : l.text) },
     choose: async (o) => { const i = o.findIndex((t) => prefer.some((p) => t.includes(p))); return i < 0 ? 0 : i },
     sound: (key) => { sounds.push(key) },
@@ -147,4 +147,73 @@ test('the player walks at the speed the game asks for', async () => {
   const g = play()
   await g.s.start(); await g.settle()
   expect(g.s.player.self.speed).toBe(content.game.walkSpeed)
+})
+
+describe('the wood', () => {
+  const ERRANDS = ['maud', 'hob', 'stump', 'hives', 'hob', 'brambles']
+  /** Go on from wherever the first scene has sent us. */
+  async function onward(from: ReturnType<typeof play>, prefer: string[]) {
+    const { onward } = from.s
+    expect(onward?.scene).toBe('bright-wood')
+    const g = play(prefer, onward!.scene)
+    g.s.restore(JSON.parse(JSON.stringify(onward))); await g.settle()
+    return g
+  }
+  test('follows an honest end, and can be finished', async () => {
+    const ward = play(['Hand over'])
+    await toCellar(ward); await ward.visit('brandt')
+    const g = await onward(ward, ['Take tonight'])
+    expect(g.s.world.get('crake').visible).toBe(true)
+    expect(g.s.world.get('vey_abroad').visible).toBe(false)
+    for (const id of [...ERRANDS, 'sluice']) await g.visit(id) // Crake speaks up first
+    expect(g.s.world.get('sluice').state).toBe('shut')
+    await g.visit('sluice')
+    expect(g.s.world.get('millwheel').state).toBe('turning')
+    expect(g.s.world.get('poppies_1').state).toBe('tall')
+    await g.visit('maud')
+    expect(g.seen.items).toContain('LampOil')
+    expect(g.seen.ending).toBe('The long light')
+    expect(g.s.onward).toBe(null)
+  })
+  test('follows a dishonest end, with Vey and his silver', async () => {
+    const ward = play(['Take the silver', 'Let him go'])
+    await toCellar(ward); await ward.visit('vey')
+    const good = await onward(ward, ['opening the dam', "Vey's silver"])
+    expect(good.seen.items).toEqual(['Silver'])
+    expect(good.s.world.get('crake').visible).toBe(false)
+    for (const id of [...ERRANDS, 'vey_abroad', 'sluice', 'maud']) await good.visit(id)
+    expect(good.seen.ending).toBe('A debt paid in oil')
+    const bad = await onward(ward, ['Take the oil'])
+    for (const id of [...ERRANDS, 'vey_abroad']) await bad.visit(id)
+    expect(bad.seen.ending).toBe('Paid twice')
+  })
+  test('needs the smoke, the honey and the hook, in whatever order they are found', async () => {
+    const g = play(['I need to borrow', 'How hard'], 'bright-wood')
+    await g.s.start(); await g.settle()
+    await g.visit('hives'); expect(g.seen.items).toEqual([])
+    await g.visit('brambles'); expect(g.s.world.get('brambles').state).toBe('grown')
+    const field = g.s.world.get('poppies_1')
+    expect(g.s.player.goTo(field.x, field.y)).toBe(false)
+    for (const id of ['stump', 'hives', 'hob']) await g.visit(id)
+    expect(g.seen.items).toEqual(['Billhook'])
+    await g.visit('brambles')
+    expect(g.s.player.goTo(field.x, field.y)).toBe(true)
+  })
+  test('everyone and everything in it can be reached', async () => {
+    const g = play([], 'bright-wood')
+    await g.s.start(); await g.settle(); g.s.setState('brambles', 'cut')
+    for (const e of g.s.world.entities.values()) {
+      if (e.visible && g.s.script.handles(e.def.id, 'on_interact')) { expect(g.s.player.goTo(e.x, e.y), e.id).toBe(true); g.s.player.halt() }
+    }
+  })
+  test('a save made there goes back there', async () => {
+    const a = play([], 'bright-wood')
+    await a.s.start(); await a.settle(); await a.visit('stump')
+    const save = JSON.parse(JSON.stringify(a.save()))
+    expect(save.scene).toBe('bright-wood')
+    const b = play([], save.scene)
+    b.s.restore(save)
+    expect(b.seen.items).toEqual(['Moss'])
+    expect(b.s.world.get('player').state).toBe('day')
+  })
 })

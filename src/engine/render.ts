@@ -3,18 +3,21 @@ import { CanvasTexture, Color, NearestFilter, NoColorSpace, OrthographicCamera, 
 import { WebGPURenderer } from 'three/webgpu'
 import { Flatland, Light2D, Sprite2D, TileMap2D, TiledLoader, type SpriteFrame } from 'three-flatland'
 import { DefaultLightEffect, NormalMapProvider } from '@three-flatland/presets'
-import type { Content, EntityDef, Facing, LightDef } from './content'
+import type { Content, EntityDef, Facing, LightDef, SceneDef } from './content'
 import { vary, type Block } from './ground'
 import { Rain } from './rain'
+import { Sunshine } from './sunshine'
+import type { Weather } from './weather'
 import type { Entity, World } from './world'
 
 const ROW: Record<Facing, number> = { down: 0, left: 1, right: 2, up: 3 }
 /** Tiles across the shorter side of the screen. */
 const VIEW = 11
-const ENTITIES = 3
+/** Drawing order, above every tile layer. */
+const FLAT = 3, SHADE = 4, STANDING = 5
 
 interface Sheet { image: HTMLImageElement; x: number; y: number; cols: number }
-interface View { sprite?: Sprite2D; light: Light2D; phase: number; frame: string }
+interface View { sprite?: Sprite2D; shade?: Sprite2D; light?: Light2D; phase: number; frame: string }
 
 const loadImage = (src: string) => new Promise<HTMLImageElement>((ok, fail) => {
   const i = new Image()
@@ -30,14 +33,15 @@ function pixelated<T extends Texture>(t: T, colorSpace: string): T {
   return t
 }
 
+/** Everything that belongs to one map and is thrown away with it. */
+interface Stage { flat: Flatland; tiles: TileMap2D; weather?: Weather; sun?: Light2D; from: [number, number] }
+
 export class Renderer {
   readonly sheets = new Map<string, Sheet>()
   private readonly gpu: WebGPURenderer
-  private readonly flat: Flatland
-  private readonly rain = new Rain()
   private readonly camera = new OrthographicCamera(0, 1, 1, 0, 0.1, 1000)
   private readonly views = new Map<string, View>()
-  private tiles!: TileMap2D
+  private stage!: Stage
   private colours!: Texture
   private world!: World
   private atlas = { w: 1, h: 1 }
@@ -50,45 +54,58 @@ export class Renderer {
   constructor(private readonly canvas: HTMLCanvasElement, private readonly content: Content, private readonly base: string, private readonly mapFile: string) {
     this.gpu = new WebGPURenderer({ canvas, antialias: false, forceWebGL: new URLSearchParams(location.search).has('webgl') })
     this.camera.position.z = 100
-    this.flat = new Flatland({ clearColor: 0x05060a, aspect: 1 })
-    this.flat.camera = this.camera
   }
 
   async load(): Promise<void> {
     await this.gpu.init()
-    const dir = `${this.base}content/maps/${this.content.game.map}/`
-    const [data, normals] = await Promise.all([TiledLoader.load(dir + this.mapFile), new TextureLoader().loadAsync(dir + 'tiles.normal.png'), this.buildAtlas()])
+    await this.buildAtlas()
+  }
+
+  /** Load a map and set up its light. Nothing changes on screen until it is passed to show(). */
+  async prepare(scene: SceneDef): Promise<Stage> {
+    const flat = new Flatland({ clearColor: 0x05060a, aspect: 1 })
+    flat.camera = this.camera
+    const dir = `${this.base}content/maps/${scene.id}/`
+    const [data, normals] = await Promise.all([TiledLoader.load(dir + this.mapFile), new TextureLoader().loadAsync(dir + 'tiles.normal.png')])
     const lighting = new DefaultLightEffect()
     lighting.shadowStrength = 0.94
     lighting.bandsEnabled = false
     lighting.lightHeight = 0.62
-    this.flat.setLighting(lighting)
-    const { ambient } = this.content.game
-    this.flat.add(new Light2D({ type: 'ambient', color: ambient.color, intensity: ambient.intensity }))
+    flat.setLighting(lighting)
+    const { ambient, sun } = scene
+    flat.add(new Light2D({ type: 'ambient', color: ambient.color, intensity: ambient.intensity }))
 
-    this.tiles = new TileMap2D({ data })
+    const daylight = sun && new Light2D({ type: 'directional', color: sun.color, intensity: sun.intensity, importance: 20 })
+    if (daylight) { daylight.castsShadow = false; flat.add(daylight) } // its shadows are sprites: see show()
+
+    const tiles = new TileMap2D({ data })
     const provider = new NormalMapProvider()
     provider.normalMap = pixelated(normals, NoColorSpace)
-    this.tiles.addEffect(provider)
+    tiles.addEffect(provider)
     const casts = (gid: number) => data.tilesets.some((t) => t.tiles.get(gid - t.firstGid)?.properties?.castsShadow === true)
-    for (const layer of this.tiles.getLayers()) {
+    for (const layer of tiles.getLayers()) {
       layer.data.data.forEach((_, i) => {
         const x = i % layer.data.width, y = Math.floor(i / layer.data.width), gid = layer.getTileAt(x, y)
         if (gid && casts(gid)) layer.setCastsShadowAt(x, y, true)
       })
     }
-    this.flat.add(this.tiles)
+    flat.add(tiles)
     // After the map has joined the scene, which is when its materials get their lighting.
     for (const t of data.tilesets) {
-      const ids = [...t.tiles].filter(([, tile]) => tile.properties?.vary === true).map(([id]) => id)
-      if (!ids.length || !t.texture) continue
-      const cols = ids.map((id) => id % t.columns), rows = ids.map((id) => Math.floor(id / t.columns)), x = Math.min(...cols), y = Math.min(...rows)
-      const block: Block = { x: x * t.tileWidth, y: y * t.tileHeight, w: (Math.max(...cols) - x + 1) * t.tileWidth, h: (Math.max(...rows) - y + 1) * t.tileHeight }
-      for (const layer of this.tiles.getLayers()) {
-        if (layer.data.data.some((gid) => ids.includes(gid - t.firstGid))) vary(layer.material, t.texture, { w: t.imageWidth, h: t.imageHeight }, block)
+      // Each value of `vary` names a block, so a tileset can have several; a layer may use one of them.
+      const blocks = new Map<unknown, number[]>()
+      for (const [id, tile] of t.tiles) { const name = tile.properties?.vary; if (name) blocks.set(name, [...(blocks.get(name) ?? []), id]) }
+      if (t.texture) for (const ids of blocks.values()) {
+        const cols = ids.map((id) => id % t.columns), rows = ids.map((id) => Math.floor(id / t.columns)), x = Math.min(...cols), y = Math.min(...rows)
+        const block: Block = { x: x * t.tileWidth, y: y * t.tileHeight, w: (Math.max(...cols) - x + 1) * t.tileWidth, h: (Math.max(...rows) - y + 1) * t.tileHeight }
+        for (const layer of tiles.getLayers()) {
+          if (layer.data.data.some((gid) => ids.includes(gid - t.firstGid))) vary(layer.material, t.texture, { w: t.imageWidth, h: t.imageHeight }, block)
+        }
       }
     }
-    this.flat.add(this.rain.mesh)
+    const weather = scene.weather === 'rain' ? new Rain() : scene.weather === 'sunshine' ? new Sunshine() : undefined
+    if (weather) flat.add(weather.mesh)
+    return { flat, tiles, weather, sun: daylight || undefined, from: sun?.from ?? [0, 1] }
   }
 
   /** All entity sheets share one texture, so sprites of any kind sort against each other. */
@@ -118,25 +135,40 @@ export class Renderer {
   }
   private normals!: Texture
 
-  show(world: World): void {
-    for (const v of this.views.values()) { if (v.sprite) this.flat.remove(v.sprite); this.flat.remove(v.light) }
+  show(world: World, stage: Stage): void {
+    for (const v of this.views.values()) for (const part of [v.sprite, v.shade, v.light]) if (part) this.stage.flat.remove(part)
     this.views.clear()
+    const old = this.stage
+    this.stage = stage
+    if (old && old !== stage) old.flat.dispose()
+    const { flat } = stage
     this.world = world
     for (const e of world.entities.values()) {
-      const light = new Light2D({ type: 'point', intensity: 0, decay: 1.1, importance: e.id === this.content.game.player ? 10 : 1 })
-      light.enabled = false
-      this.flat.add(light)
+      let light: Light2D | undefined
+      if ([e.def, ...Object.values(e.def.states ?? {})].some((s) => s.light)) {
+        light = new Light2D({ type: 'point', intensity: 0, decay: 1.1, importance: e.id === this.content.game.player ? 10 : 1 })
+        light.enabled = false
+        flat.add(light)
+      }
+      let shade: Sprite2D | undefined
       let sprite: Sprite2D | undefined
       if (e.def.sprite) {
         const [w, h] = e.def.sprite.frame
-        sprite = new Sprite2D({ texture: this.colours, anchor: [0.5, 0], sortLayer: ENTITIES, frame: this.frame(e.def, 0), shadowRadius: Math.max(w, h) })
+        sprite = new Sprite2D({ texture: this.colours, anchor: [0.5, 0], sortLayer: e.def.flat ? FLAT : STANDING, frame: this.frame(e.def, 0), shadowRadius: Math.max(w, h) })
         sprite.scale.set(w, h, 1)
         const provider = new NormalMapProvider()
         provider.normalMap = this.normals
         sprite.addEffect(provider)
-        this.flat.add(sprite)
+        flat.add(sprite)
+        if (stage.sun && e.def.castsShadow) {
+          // The thing itself, blackened and laid on the ground, turned about its foot away from the sun.
+          shade = new Sprite2D({ texture: this.colours, anchor: [0.5, 0], sortLayer: SHADE, frame: this.frame(e.def, 0), tint: 0x0a1420, alpha: 0.42, lit: false })
+          shade.scale.set(w, h * 0.62, 1)
+          shade.rotation.z = Math.atan2(-stage.from[1], -stage.from[0]) - Math.PI / 2
+          flat.add(shade)
+        }
       }
-      this.views.set(e.id, { sprite, light, phase: Math.random() * 100, frame: '' })
+      this.views.set(e.id, { sprite, shade, light, phase: Math.random() * 100, frame: '' })
     }
   }
 
@@ -183,16 +215,19 @@ export class Renderer {
       if (v.sprite) {
         v.sprite.visible = e.visible
         const index = this.frameIndex(e, look.frames, v.phase), key = `${index}`
-        if (key !== v.frame) { v.frame = key; v.sprite.setFrame(this.frame(e.def, index)) }
+        if (key !== v.frame) { v.frame = key; const f = this.frame(e.def, index); v.sprite.setFrame(f); v.shade?.setFrame(f) }
         v.sprite.position.set(Math.round(x), Math.round(foot) + (e.def.sprite!.frame[0] <= 16 ? 8 : 2), 0)
-        v.sprite.zIndex = e.def.flat ? -2000 : Math.round((e.py + e.h) * T)
-        v.sprite.castsShadow = !!look.castsShadow
+        v.sprite.zIndex = Math.round((e.py + e.h) * T)
+        v.sprite.castsShadow = !!look.castsShadow && !this.stage.sun
+        if (v.shade) { v.shade.visible = e.visible && !!look.castsShadow; v.shade.position.set(v.sprite.position.x, v.sprite.position.y + 2, 0) }
       }
       this.updateLight(v, e.visible ? look.light : null, x, foot + (e.h * T) / 2, left, bottom, vw, vh)
     }
-    this.tiles.update(dt * 1000)
-    this.rain.update(Math.min(dt, 0.05), [left, bottom], [vw, vh], [(focus.px + 0.5) * T, H - (focus.py + 0.5) * T + 16])
-    this.flat.render(this.gpu)
+    // The lighting works out a direction from a position even for the sun, so keep it far off in that direction.
+    this.stage.sun?.position.set(left + vw / 2 + this.stage.from[0] * 1e5, bottom + vh / 2 + this.stage.from[1] * 1e5, 0)
+    this.stage.tiles.update(dt * 1000)
+    this.stage.weather?.update(Math.min(dt, 0.05), [left, bottom], [vw, vh], [(focus.px + 0.5) * T, H - (focus.py + 0.5) * T + 16])
+    this.stage.flat.render(this.gpu)
   }
 
   private frameIndex(e: Entity, frames: number[] | undefined, phase: number): number {
@@ -207,6 +242,7 @@ export class Renderer {
 
   private updateLight(v: View, def: LightDef | null | undefined, x: number, y: number, left: number, bottom: number, vw: number, vh: number): void {
     const L = v.light
+    if (!L) return
     if (!def) { L.enabled = false; return }
     const r = def.radius * 32, lx = x + (def.offset?.[0] ?? 0), ly = y + (def.offset?.[1] ?? 0)
     L.enabled = lx > left - r && lx < left + vw + r && ly > bottom - r && ly < bottom + vh + r

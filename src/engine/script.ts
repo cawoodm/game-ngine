@@ -19,6 +19,7 @@ export interface Host {
   walkTo(id: string, marker: string): Promise<void>
   wait(seconds: number): Promise<void>
   finish(title: string, text: string): void
+  travel(scene: string, title: string, text: string): void
   /** Script-owned state the interface displays. */
   inventoryChanged(items: string[]): void
   objectiveChanged(text: string): void
@@ -30,7 +31,7 @@ export class Script {
   private queue: Promise<void> = Promise.resolve()
   private pending = 0
 
-  constructor(compiled: string, private readonly host: Host) {
+  constructor(compiled: string, private readonly host: Host, private readonly scene: string) {
     const s = (this.story = new Story(compiled))
     s.onError = (message: string) => { throw new Error(message) }
     // Actions run in the order written, never during Ink's look-ahead. They take effect at once,
@@ -52,8 +53,10 @@ export class Script {
     act('walk_to', (id: string, marker: string) => host.walkTo(id, marker))
     act('wait', (n: number) => host.wait(n))
     act('finish', (title: string, t: string) => host.finish(title, t))
+    act('travel', (scene: string, title: string, t: string) => host.travel(scene, title, t))
     s.BindExternalFunction('state', (id: string) => host.getState(id), true)
     s.BindExternalFunction('count_state', (type: string, st: string) => host.countState(type, st), true)
+    s.variablesState.$('scene', scene)
     s.ObserveVariable('inventory', () => host.inventoryChanged(this.inventory()))
     s.ObserveVariable('objective', (_: string, v: unknown) => host.objectiveChanged(String(v)))
   }
@@ -105,6 +108,7 @@ export class Script {
   save(): string { return this.story.state.ToJson() }
   restore(json: string): void {
     this.story.state.LoadJson(json)
+    this.story.variablesState.$('scene', this.scene)
     this.host.inventoryChanged(this.inventory())
     this.host.objectiveChanged(this.objective())
   }

@@ -10,6 +10,8 @@ export interface UiHooks {
   above(e: Entity): { x: number; y: number }
   useItem(item: string): void
   restart(): void
+  /** Resolves once the next scene is on screen. */
+  travel(): Promise<void>
   sound(key: string, at?: Entity): void
   volume(channel: Channel, volume: number): void
   pace(percent: number): void
@@ -236,12 +238,17 @@ export class Ui implements Interface {
     open()
   }
 
-  finish(title: string, text: string): void {
+  finish(title: string, text: string, onward = false): void {
     clearTimeout(this.closeTimer)
     this.box.hidden = true
-    const page = el('section', 'title ending modal'), b = el('button', '', this.content.game.restart)
+    const page = el('section', 'title ending modal'), b = el('button', '', onward ? this.content.game.onward : this.content.game.restart)
     b.type = 'button'
-    b.onclick = () => this.hooks.restart()
+    b.onclick = async () => {
+      if (!onward) { this.hooks.restart(); return }
+      b.disabled = true
+      try { await this.hooks.travel() } catch (e) { console.error(e); b.disabled = false; return } // press again to retry
+      page.classList.add('gone'); setTimeout(() => page.remove(), 700)
+    }
     page.append(el('h1', '', title), el('p', '', text), b)
     this.root.append(page)
     b.focus({ preventScroll: true })

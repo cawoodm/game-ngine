@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, sep } from 'node:path'
 import { Compiler, CompilerOptions } from 'inkjs/full'
-import { EVENTS, type Content, type EntityDef } from '../src/engine/content.ts'
+import { EVENTS, type Content, type EntityDef, type SceneDef } from '../src/engine/content.ts'
 
 const dirs = (p: string) => readdirSync(p).filter((n) => statSync(join(p, n)).isDirectory()).sort()
 const inks = (p: string) => readdirSync(p).filter((n) => n.endsWith('.ink')).sort().map((n) => join(p, n))
@@ -40,25 +40,33 @@ export function loadContent(root: string): Content {
   catch (e) { if (!errors.length) errors.push(String(e)) }
   problems.push(...errors)
 
-  const map = json(join(root, 'maps', game.map, 'map.tmj'))
-  const ids = new Map<string, string>()
-  if (map.infinite) problems.push('map: turn off "Infinite" in Tiled map properties')
-  for (const layer of map.layers) {
-    if (layer.type === 'tilelayer' && !Array.isArray(layer.data)) problems.push(`map layer "${layer.name}": set the tile layer format to CSV in Tiled`)
-    if (layer.type !== 'objectgroup') continue
-    for (const o of layer.objects) {
-      const type = o.type || o.class
-      if (type === 'marker') continue
-      if (!entities[type]) { problems.push(`map object ${o.id}: no entity folder called "${type}"`); continue }
-      const id = o.name || type
-      if (ids.has(id)) problems.push(`map: two objects are called "${id}"; give each a unique name`)
-      ids.set(id, type)
+  const scenes: Record<string, SceneDef> = {}
+  const ids = new Map<string, string>() // every name on any map, for the checks below
+  for (const id of dirs(join(root, 'maps'))) {
+    const dir = join(root, 'maps', id)
+    if (!existsSync(join(dir, 'scene.json')) || !existsSync(join(dir, 'map.tmj'))) { problems.push(`${dir}: needs both scene.json and map.tmj`); continue }
+    scenes[id] = { ...json(join(dir, 'scene.json')), id }
+    const map = json(join(dir, 'map.tmj')), here = new Set<string>()
+    if (map.infinite) problems.push(`${id}: turn off "Infinite" in Tiled map properties`)
+    if (map.tilesets.length !== 1) problems.push(`${id}: a map needs exactly one tileset`)
+    for (const layer of map.layers) {
+      if (layer.type === 'tilelayer' && !Array.isArray(layer.data)) problems.push(`${id} layer "${layer.name}": set the tile layer format to CSV in Tiled`)
+      if (layer.type !== 'objectgroup') continue
+      for (const o of layer.objects) {
+        const type = o.type || o.class
+        if (type === 'marker') continue
+        if (!entities[type]) { problems.push(`${id} object ${o.id}: no entity folder called "${type}"`); continue }
+        const name = o.name || type
+        if (here.has(name)) problems.push(`${id}: two objects are called "${name}"; give each a unique name`)
+        here.add(name); ids.set(name, type)
+      }
     }
+    for (const { source } of map.tilesets) for (const t of json(join(dir, source)).tiles ?? []) for (const p of t.properties ?? []) {
+      if (p.name === 'entity' && !entities[p.value]) problems.push(`${id}/${source} tile ${t.id}: no entity folder called "${p.value}"`)
+    }
+    if (!here.has(game.player)) problems.push(`${id}: the player entity "${game.player}" is not placed`)
   }
-  for (const { source } of map.tilesets) for (const t of json(join(root, 'maps', game.map, source)).tiles ?? []) for (const p of t.properties ?? []) {
-    if (p.name === 'entity' && !entities[p.value]) problems.push(`${source} tile ${t.id}: no entity folder called "${p.value}"`)
-  }
-  if (!ids.has(game.player)) problems.push(`map: the player entity "${game.player}" is not placed`)
+  if (!scenes[game.map]) problems.push(`game.json: no map folder called "${game.map}"`)
 
   // Typos that Ink itself cannot see: unknown events, entity ids and item names.
   const text = [...sources].map(([file, src]) => [file, src.replace(/\/\/.*$/gm, '')] as const)
@@ -66,17 +74,19 @@ export function loadContent(root: string): Content {
   const items = new Set([...all.matchAll(/^\s*LIST\s+\w+\s*=\s*(.+)$/gm)].flatMap((m) => m[1]!.split(',').map((v) => v.replace(/[()\s]/g, ''))))
   for (const [file, src] of text) {
     for (const m of src.matchAll(/^\s*=\s*(on_\w+)/gm)) if (!(EVENTS as readonly string[]).includes(m[1]!)) problems.push(`${file}: unknown event "${m[1]}" (known: ${EVENTS.join(', ')})`)
-    for (const m of src.matchAll(/\b(set_state|state|show|hide|face|walk_to|bark|play)\(\s*"(\w+)"/g)) if (!ids.has(m[2]!)) problems.push(`${file}: ${m[1]}() names "${m[2]}", which is not on the map`)
+    for (const m of src.matchAll(/\b(set_state|state|show|hide|face|walk_to|bark|play)\(\s*"(\w+)"/g)) if (!ids.has(m[2]!)) problems.push(`${file}: ${m[1]}() names "${m[2]}", which is not on any map`)
   }
+  for (const [file, src] of text) for (const m of src.matchAll(/\btravel\(\s*"([^"]+)"/g)) if (!scenes[m[1]!]) problems.push(`${file}: travel() names "${m[1]}", but there is no such map folder`)
   for (const [file, src] of text) for (const m of src.matchAll(/\bplay\(\s*(?:"(\w+)"|self)\s*,\s*"([^"{]+)"/g)) {
     const type = m[1] ? ids.get(m[1]) : Object.keys(entities).find((id) => file.startsWith(join(root, 'entities', id) + sep))
     if (type && !sounds[`${type}/${m[2]}`] && !sounds[m[2]!]) problems.push(`${file}: play() names "${m[2]}", but there is no such sound in entities/${type} or sounds`)
   }
   const heard = (where: string, key?: string) => { if (key && !sounds[key]) problems.push(`${where}: no sound called "${key}"`) }
   for (const e of Object.values(entities)) for (const key of [e.steps, ...[e, ...Object.values(e.states ?? {})].map((s) => s.sound?.file)]) heard(`${e.id}/entity.json`, key)
-  for (const key of [game.sounds?.music?.file, game.sounds?.ambient?.file, game.sounds?.taken, game.sounds?.dropped]) heard('game.json', key)
+  for (const key of [game.sounds?.taken, game.sounds?.dropped]) heard('game.json', key)
+  for (const s of Object.values(scenes)) for (const key of [s.sounds?.music?.file, s.sounds?.ambient?.file]) heard(`${s.id}/scene.json`, key)
   for (const e of Object.values(entities)) if (e.item && !items.has(e.item)) problems.push(`${e.id}: item "${e.item}" is not declared in any LIST`)
 
   if (problems.length) throw new Error(`Content problems:\n  - ${problems.join('\n  - ')}`)
-  return { game, entities, story, sounds }
+  return { game, scenes, entities, story, sounds }
 }

@@ -1,0 +1,11 @@
+{
+  "name": "Damp moss",
+  "item": "Moss",
+  "sprite": {
+    "frame": [
+      16,
+      16
+    ]
+  },
+  "description": "Cool and dripping. It would smoke more than it burned."
+}

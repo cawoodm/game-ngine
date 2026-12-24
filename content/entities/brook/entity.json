@@ -1,0 +1,8 @@
+{
+  "name": "Brook",
+  "sprite": { "frame": [64, 256] },
+  "flat": true,
+  "solid": true,
+  "state": "dry",
+  "states": { "dry": { "frames": [0] }, "running": { "frames": [1, 2, 3], "sound": { "file": "canal/flow", "radius": 6, "volume": 0.6 } } }
+}

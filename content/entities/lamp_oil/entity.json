@@ -1,0 +1,11 @@
+{
+  "name": "Beech oil",
+  "item": "LampOil",
+  "sprite": {
+    "frame": [
+      16,
+      16
+    ]
+  },
+  "description": "One jar, clean as morning."
+}

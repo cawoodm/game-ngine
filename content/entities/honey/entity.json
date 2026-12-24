@@ -1,0 +1,11 @@
+{
+  "name": "Comb of honey",
+  "item": "Honey",
+  "sprite": {
+    "frame": [
+      16,
+      16
+    ]
+  },
+  "description": "Warm, gold, and not yours to eat."
+}

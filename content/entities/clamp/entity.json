@@ -1,0 +1,1 @@
+{ "name": "Charcoal clamp", "sprite": { "frame": [64, 72] }, "solid": true, "castsShadow": true, "fps": 3, "frames": [0, 1, 2], "sound": { "file": "street_lamp/burn", "radius": 4, "volume": 0.35 } }

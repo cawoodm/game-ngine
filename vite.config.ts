@@ -24,7 +24,7 @@ function content(): Plugin {
       })
     },
     closeBundle() {
-      cpSync(ROOT, join(out, 'content'), { recursive: true, filter: (p) => !/\.(ink|md|tmj|tsj)$|entity\.json$|game\.json$/.test(p) })
+      cpSync(ROOT, join(out, 'content'), { recursive: true, filter: (p) => !/\.(ink|md|tmj|tsj)$|entity\.json$|game\.json$|scene\.json$/.test(p) })
       // Many static hosts refuse Tiled's own extensions, so the built site carries the same data as .json.
       for (const map of readdirSync(join(ROOT, 'maps'))) for (const f of readdirSync(join(ROOT, 'maps', map))) {
         if (!/\.t[ms]j$/.test(f)) continue

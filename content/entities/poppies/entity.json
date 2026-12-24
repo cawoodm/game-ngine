@@ -1,0 +1,1 @@
+{ "name": "Poppies", "sprite": { "frame": [96, 48] }, "flat": true, "state": "tall", "states": { "tall": { "frames": [0] }, "flat": { "frames": [1] } } }

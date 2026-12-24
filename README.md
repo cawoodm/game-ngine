@@ -24,9 +24,9 @@ to use it. On a keyboard: arrows or WASD, Space to use. Volumes and walking spee
 
 ```
 content/                    the game: no code
-  game.json                 title, first map, player, ambient light, interface text
+  game.json                 title, first scene, player, interface text
   story/*.ink               shared variables and helper functions
-  maps/gallow-ward/         map.tmj, tiles.tsj, tiles.png, tiles.normal.png
+  maps/<scene>/             scene.json, map.tmj, tiles.tsj, tiles.png, tiles.normal.png
   entities/<folder>/        one folder per person, prop, item or trigger
     entity.json             looks, collision, light, states
     logic.ink               what happens, and when
@@ -130,9 +130,23 @@ Scripts use `take(Bread)`, `drop(Bread)` and `has(Bread)`. The satchel simply sh
 
 Whoever carries a light should not cast shadows, or they stand in their own dark.
 
-## Editing the map
+## Scenes
 
-Open `content/maps/gallow-ward/map.tmj` in Tiled. Keep the tile layer format as **CSV**, the map
+Each folder in `content/maps` is a scene. Its `scene.json` sets the light, weather and sound:
+
+- `ambient`: light everywhere. `sun` adds daylight with `color`, `intensity` and `from`, and long shadows.
+- `weather`: `rain` or `sunshine`. Both are shaders on one rectangle in front of the scene.
+- `sounds`: the `music` and `ambient` loops.
+
+A script moves on with `~ travel("bright-wood", "Ending title", "Ending text")`. Ink variables and the satchel go along,
+and the variable `scene` says where the player is. Add `?scene=bright-wood` to the address to try a scene without
+touching your saved game.
+
+If a device draws nothing, open the game with `?debug` to see its graphics details and errors, or `?webgl` to avoid WebGPU.
+
+## Editing a map
+
+Open the scene's `map.tmj` in Tiled. Keep the tile layer format as **CSV**, the map
 finite, and the tileset beside the map. Tiles with the property `solid` block movement; tiles with
 `castsShadow` block light.
 
@@ -141,7 +155,8 @@ Two more tile properties save work:
 - `entity`: wherever the tile is drawn, that entity stands. Every lit window is a `window_glow`, so painting one
   adds its light.
 - `vary`: marks a rectangle of tiles that repeats without a seam. A shader bends and tints it with Perlin noise, so
-  that the pattern does not show. The cobbles use it; the amounts are in `src/engine/ground.ts`.
+  that the pattern does not show. Its value names the rectangle, so a tileset can have several. The cobbles and the forest
+  floor use it; the amounts are in `src/engine/ground.ts`.
 
 The built site carries the map as `.json`, because many hosts refuse Tiled's own file extensions.
 

@@ -43,5 +43,6 @@ Brandt: And that's a heavy purse you're carrying, prentice. Is it something I sh
     -> verdict
 
 = verdict
-~ finish("The lamps stay lit", "They took Vey over the bridge in irons before the rain stopped. Osric walks his round again, slower now, with you a few steps behind him. Five lamps. Good oil. He counts them out loud, every night.")
+~ objective = ""
+~ travel("bright-wood", "The lamps stay lit", "They took Vey over the bridge in irons before the rain stopped. Osric walks his round again, slower now, with you a few steps behind him. Five lamps, and enough good oil to last until spring. He counts them out loud, every night.")
 -> DONE

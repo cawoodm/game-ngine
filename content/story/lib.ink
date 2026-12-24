@@ -2,6 +2,7 @@
 
 VAR self = ""        // the map object the current event is about
 VAR inventory = ()   // what the player carries; the satchel shows it
+VAR scene = ""      // the map folder being played; the engine keeps it
 VAR objective = ""   // shown at the top of the screen
 
 // Actions, carried out between lines in the order written
@@ -15,6 +16,7 @@ EXTERNAL face(id, direction)     // "up" "down" "left" "right" or "player"
 EXTERNAL walk_to(id, marker)     // waits for the walk to finish
 EXTERNAL wait(seconds)
 EXTERNAL finish(title, text)     // the end card
+EXTERNAL travel(scene, title, text)  // a card, then on to another map; items and variables come along
 
 // Questions
 EXTERNAL state(id)

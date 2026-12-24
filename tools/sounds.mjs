@@ -117,3 +117,54 @@ save('entities/chapel_yard/bell', ring(5, 220, [[0.5, 0.5, 1.9], [1, 0.8, 1.4], 
   const dark = filter(music, 'low', 4200, 0.7, true)
   save('sounds/music', dark.filter((_, i) => i % 2 === 0), 0.8, true, RATE / 2)
 }
+
+// The wood. Kept last, so that the sounds above stay as they are.
+const chirp = (from, to, len, warble = 0) => { let ph = 0; return make(len, (t) => { const k = t / len; ph += (TAU * (from + (to - from) * k + Math.sin(TAU * 38 * t) * warble)) / RATE; return Math.sin(ph) * Math.sin(Math.PI * k) ** 1.4 }) }
+{
+  const n = 14, wood = filter(make(n, (t) => noise() * (0.6 + 0.4 * Math.sin((TAU * 2 * t) / n))), 'low', 520, 0.6, true).map((v) => v * 0.55)
+  const calls = [
+    (at, g) => { for (let k = 0; k < 4; k++) add(wood, chirp(3600 - k * 180, 4300 - k * 180, 0.09), at + k * 0.13, g, true) },
+    (at, g) => { add(wood, chirp(2500, 2350, 0.2, 60), at, g, true); add(wood, chirp(2050, 1950, 0.3, 40), at + 0.26, g, true) },
+    (at, g) => { for (let k = 0; k < 9; k++) add(wood, chirp(4800, 4100, 0.035), at + k * 0.055, g * 0.8, true) },
+    (at, g) => { add(wood, chirp(2900, 3900, 0.16, 90), at, g, true); add(wood, chirp(3700, 2700, 0.2, 120), at + 0.18, g, true); add(wood, chirp(3100, 3500, 0.12), at + 0.42, g, true) },
+  ]
+  for (let i = 0; i < 17; i++) calls[i % 4](R() * n, 0.12 + R() * 0.3)
+  for (const at of [3.1, 9.6]) { add(wood, chirp(660, 640, 0.22), at, 0.3, true); add(wood, chirp(528, 520, 0.34), at + 0.42, 0.3, true) } // a cuckoo, a long way off
+  save('sounds/birds', wood, 0.55, true)
+}
+{
+  const n = 4, whole = (f) => Math.round(f * n) / n
+  const buzz = make(n, (t) => [[196, 1], [203, 0.8], [221, 0.6], [398, 0.4]].reduce((s, [f, l], i) => s + (((whole(f) * t) % 1) * 2 - 1) * l * (0.55 + 0.45 * Math.sin((TAU * (i + 1) * t) / n + i * 2)), 0))
+  save('entities/hives/buzz', filter(buzz, 'band', 620, 0.8, true), 0.5, true)
+  save('entities/hives/sting', filter(make(0.9, (t) => (((260 + Math.sin(t * 31) * 40) * t) % 1 * 2 - 1) * Math.sin(Math.PI * Math.min(1, t / 0.9))), 'band', 900, 1), 0.8)
+  save('entities/hives/smoke', filter(make(1.2, (t) => noise() * Math.sin(Math.PI * Math.min(1, t / 1.2)) ** 2), 'low', 900, 0.7), 0.7)
+}
+{
+  // Four paddles a turn, and the third one knocks.
+  const n = 3.2, turn = filter(make(n, (t) => noise() * (0.5 + 0.5 * Math.sin(TAU * 1.25 * t))), 'low', 700, 0.7, true)
+  for (let k = 0; k < 4; k++) { add(turn, creak(0.6, 38, 52), k * 0.8, 0.7, true); if (k === 2) add(turn, knock, k * 0.8 + 0.4, 1.1, true); for (let j = 0; j < 7; j++) add(turn, drop(260 + R() * 500, 0.1), k * 0.8 + R() * 0.7, 0.14, true) }
+  save('entities/millwheel/turn', turn, 0.7, true)
+}
+{
+  const rush = filter(make(3.4, (t) => noise() * Math.min(1, Math.max(0, t - 0.7) / 0.5) * Math.exp(-Math.max(0, t - 1.4) / 0.9)), 'low', 1100, 0.7)
+  save('entities/sluice/open', add(add(add(make(3.4), creak(0.9, 50, 90), 0, 1.6), knock, 0.8, 0.9), rush, 0, 1.5), 0.95)
+}
+{
+  const a = make(1.5), slash = filter(make(0.22, (t) => noise() * Math.sin(Math.PI * (t / 0.22)) ** 2), 'band', 2400, 0.8)
+  for (const t of [0, 0.4, 0.85]) { add(a, slash, t, 1); for (let k = 0; k < 6; k++) add(a, hit(0.03, 900 + R() * 2200, 2, 0.006), t + 0.1 + R() * 0.15, 0.8) }
+  save('entities/brambles/cut', a, 0.9)
+}
+save('entities/player/step_earth', add(hit(0.14, 170, 1, 0.026, 'low'), hit(0.07, 1100, 0.9, 0.012), 0.005, 0.3), 0.85)
+{
+  // Sixteen bars in D major: the same lute, awake. A whistle joins for the second half.
+  const beat = 0.5, bar = beat * 4, n = bar * 16, music = make(n), note = (s) => 146.83 * 2 ** (s / 12)
+  const string = (f, seconds = 1.9) => { const size = Math.round(RATE / f), line = filter(make(size / RATE, noise), 'low', 3400), out = make(seconds); for (let i = 0; i < out.length; i++) { const k = i % size; out[i] = line[k]; line[k] = 0.4975 * (line[k] + line[(k + 1) % size]) } return out.map((v, i) => v * Math.min(1, (out.length - i) / 2000)) }
+  const chords = [[0, 7, 12, 16], [0, 7, 12, 16], [5, 12, 17, 21], [0, 7, 12, 16], [-3, 9, 12, 16], [-5, 7, 11, 14], [5, 12, 17, 21], [-5, 7, 11, 14]]
+  const strings = make(n)
+  for (let b = 0; b < 16; b++) { const c = chords[b % 8]; [0, 2, 1, 3, 2, 1, 3, 2].forEach((k, i) => add(strings, string(note(c[k])), b * bar + i * (beat / 2) + R() * 0.012, i ? 0.42 + R() * 0.18 : 0.9, true)) }
+  add(music, strings)
+  for (const [t, g] of [[0.11, 0.2], [0.23, 0.12]]) add(music, filter(strings, 'low', 2200, 0.7, true), t, g, true)
+  const tune = [[8, 0, 24, 1.5], [8, 1.5, 26, 0.5], [8, 2, 28, 2], [9, 0, 31, 1], [9, 1, 28, 1], [9, 2, 26, 2], [10, 0, 29, 1.5], [10, 1.5, 28, 0.5], [10, 2, 26, 1], [10, 3, 24, 1], [11, 0, 28, 3], [12, 0, 28, 1], [12, 1, 26, 1], [12, 2, 24, 2], [13, 0, 23, 1.5], [13, 1.5, 24, 0.5], [13, 2, 26, 2], [14, 0, 29, 1], [14, 1, 28, 1], [14, 2, 26, 1], [14, 3, 21, 1], [15, 0, 23, 2.5]]
+  for (const [b, at, s, len] of tune) { const d = len * beat * 0.96; let ph = 0; add(music, make(d, (t) => { ph += (TAU * note(s) * (1 + Math.sin(TAU * 5.2 * t) * 0.005 * Math.min(1, t / 0.3))) / RATE; return (Math.sin(ph) + Math.sin(ph * 2) * 0.18 + noise() * 0.03) * Math.min(1, t / 0.05, (d - t) / 0.08) }), b * bar + at * beat, 0.2, true) }
+  save('sounds/music_wood', filter(music, 'low', 4600, 0.7, true).filter((_, i) => i % 2 === 0), 0.75, true, RATE / 2)
+}

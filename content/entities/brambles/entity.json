@@ -1,0 +1,1 @@
+{ "name": "Brambles", "sprite": { "frame": [72, 48] }, "solid": true, "castsShadow": true, "state": "grown", "states": { "grown": { "frames": [0] }, "cut": { "frames": [1], "solid": false, "castsShadow": false } } }

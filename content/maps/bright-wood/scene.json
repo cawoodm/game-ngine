@@ -1,0 +1,6 @@
+{
+  "ambient": { "color": "#b9d0e6", "intensity": 0.8 },
+  "sun": { "color": "#ffe9bd", "intensity": 1.75, "from": [-0.62, -0.78] },
+  "weather": "sunshine",
+  "sounds": { "music": { "file": "music_wood", "volume": 0.8 }, "ambient": { "file": "birds", "volume": 0.5 } }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Billhook",
+  "item": "Billhook",
+  "sprite": {
+    "frame": [
+      16,
+      16
+    ]
+  },
+  "description": "\"H.B.\" on the handle, and forty years of hands."
+}

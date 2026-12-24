@@ -11,6 +11,7 @@ import type { TiledMap, TiledTileset } from './engine/world'
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const canvas = $<HTMLCanvasElement>('world')
 const base = import.meta.env.BASE_URL
+const MAP = import.meta.env.DEV ? 'map.tmj' : 'map.json' // see closeBundle in vite.config.ts
 const KEY = `save:${content.game.map}`
 const store = {
   read(): Save | null { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Save | null; return s?.version === 1 ? s : null } catch { return null } },
@@ -27,8 +28,8 @@ async function main(): Promise<void> {
     if (!r.ok) throw new Error(`Could not load ${name}`)
     return r.json() as Promise<T>
   }
-  const renderer = new Renderer(canvas, content, base)
-  const [map] = await Promise.all([file<TiledMap & { tilesets: { source: string }[] }>('map.tmj'), renderer.load()])
+  const renderer = new Renderer(canvas, content, base, MAP)
+  const [map] = await Promise.all([file<TiledMap & { tilesets: { source: string }[] }>(MAP), renderer.load()])
   const tileset = await file<TiledTileset>(map.tilesets[0]!.source)
   const rain = new Rain($<HTMLCanvasElement>('rain'))
 

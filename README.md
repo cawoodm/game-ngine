@@ -111,6 +111,8 @@ Open `content/maps/gallow-ward/map.tmj` in Tiled. Keep the tile layer format as 
 finite, and the tileset beside the map. Tiles with the property `solid` block movement; tiles with
 `castsShadow` block light.
 
+The built site carries the map as `.json`, because many hosts refuse Tiled's own file extensions.
+
 `npm run art` redraws the generated sprites and tiles and **overwrites** any you have replaced under
 the same name. `npm run seed-map` only writes a map if there is none.
 

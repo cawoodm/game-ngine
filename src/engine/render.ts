@@ -18,6 +18,7 @@ const loadImage = (src: string) => new Promise<HTMLImageElement>((ok, fail) => {
   const i = new Image()
   i.onload = () => ok(i)
   i.onerror = () => fail(new Error(`Could not load ${src}`))
+  i.crossOrigin = 'anonymous' // the atlas canvas must stay readable when assets come from another host
   i.src = src
 })
 function pixelated<T extends Texture>(t: T, colorSpace: string): T {
@@ -43,7 +44,7 @@ export class Renderer {
   private quality = 2
   private slow = 0
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly content: Content, private readonly base: string) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly content: Content, private readonly base: string, private readonly mapFile: string) {
     this.gpu = new WebGPURenderer({ canvas, antialias: false })
     this.camera.position.z = 100
     this.flat = new Flatland({ clearColor: 0x05060a, aspect: 1 })
@@ -53,7 +54,7 @@ export class Renderer {
   async load(): Promise<void> {
     await this.gpu.init()
     const dir = `${this.base}content/maps/${this.content.game.map}/`
-    const [data, normals] = await Promise.all([TiledLoader.load(dir + 'map.tmj'), new TextureLoader().loadAsync(dir + 'tiles.normal.png'), this.buildAtlas()])
+    const [data, normals] = await Promise.all([TiledLoader.load(dir + this.mapFile), new TextureLoader().loadAsync(dir + 'tiles.normal.png'), this.buildAtlas()])
     const lighting = new DefaultLightEffect()
     lighting.shadowStrength = 0.94
     lighting.bandsEnabled = false

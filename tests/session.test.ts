@@ -8,12 +8,13 @@ const read = (f: string) => JSON.parse(readFileSync(`content/maps/${content.game
 
 /** Plays the real game with a scripted reader: `prefer` picks choices by their text. */
 function play(prefer: string[] = []) {
-  const log: string[] = [], toasts: string[] = []
+  const sounds: string[] = [], log: string[] = [], toasts: string[] = []
   const seen = { items: [] as string[], objective: '', ending: '' }
   let last: Save | undefined
   const s = new Session(content, read('map.tmj'), read('tiles.tsj'), {
     say: async (l) => { log.push(l.speaker ? `${l.speaker}: ${l.text}` : l.text) },
     choose: async (o) => { const i = o.findIndex((t) => prefer.some((p) => t.includes(p))); return i < 0 ? 0 : i },
+    sound: (key) => { sounds.push(key) },
     toast: (t) => { toasts.push(t) }, bark: (e, t) => { log.push(`(${e.id}) ${t}`) },
     finish: (t) => { seen.ending = t }, inventory: (i) => { seen.items = i }, objective: (t) => { seen.objective = t },
   }, (save) => { last = save })
@@ -30,7 +31,7 @@ function play(prefer: string[] = []) {
     const there = () => Math.abs(me.x - e.x) + Math.abs(me.y - e.y) <= e.w
     for (let tries = 0; tries === 0 || (!there() && tries < 3); tries++) { expect(s.player.goTo(e.x, e.y), `no way to ${id}`).toBe(true); await settle() }
   }
-  return { s, log, toasts, seen, settle, visit, save: () => last! }
+  return { s, sounds, log, toasts, seen, settle, visit, save: () => last! }
 }
 const LAMPS = ['lamp_quay', 'lamp_bridge', 'lamp_inn', 'lamp_square', 'lamp_wall']
 
@@ -101,6 +102,27 @@ describe('rules', () => {
     expect(b.s.player.self.x).toBe(a.s.player.self.x)
     await b.visit('pip')
     expect(b.seen.objective).toContain('proof')
+  })
+  test('footsteps follow the ground', async () => {
+    const g = play()
+    await g.s.start(); await g.settle()
+    const heard = async (x: number, y: number, dir: 'up' | 'left') => {
+      const me = g.s.player.self
+      Object.assign(me, { x, y, px: x, py: y }); g.sounds.length = 0
+      g.s.player.go(dir); g.s.update(0.05); g.s.player.halt(); await g.settle()
+      return g.sounds
+    }
+    expect(await heard(7, 28, 'left')).toEqual(['player/step'])
+    expect(await heard(20, 25, 'up')).toEqual(['player/step_wood'])
+    expect(await heard(24, 7, 'left')).toEqual(['player/step_grass'])
+  })
+  test('scripts and items are heard, and a restored save is not', async () => {
+    const g = play()
+    await toCellar(g)
+    for (const key of ['street_lamp/light', 'chapel_yard/bell', 'iron_gate/open', 'cellar_door/unlock', 'take', 'drop']) expect(g.sounds).toContain(key)
+    const b = play()
+    b.s.restore(JSON.parse(JSON.stringify(g.save())))
+    expect(b.sounds).toEqual([])
   })
   test('barks do not interrupt a run', async () => {
     const g = play()

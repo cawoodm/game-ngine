@@ -7,6 +7,7 @@ VAR objective = ""   // shown at the top of the screen
 // Actions, carried out between lines in the order written
 EXTERNAL toast(text)
 EXTERNAL bark(id, text)          // a few words over someone's head; does not stop play
+EXTERNAL play(id, sound)         // heard from where they stand; a file in that entity's folder or content/sounds
 EXTERNAL set_state(id, name)     // a state from that entity's entity.json
 EXTERNAL show(id)
 EXTERNAL hide(id)

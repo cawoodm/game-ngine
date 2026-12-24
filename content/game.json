@@ -11,5 +11,8 @@
   "help": "Swipe to walk, hold to steer. Tap a person or thing to use it.",
   "map": "gallow-ward",
   "player": "player",
-  "ambient": { "color": "#5f78b8", "intensity": 0.27 }
+  "ambient": { "color": "#5f78b8", "intensity": 0.27 },
+  "soundOn": "Sound: on",
+  "soundOff": "Sound: off",
+  "sounds": { "ambient": { "file": "rain", "volume": 0.22 }, "taken": "take", "dropped": "drop" }
 }

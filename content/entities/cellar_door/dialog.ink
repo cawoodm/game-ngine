@@ -1,9 +1,15 @@
 === cellar_door_says ===
 = locked
+{ pip_told:
+    ~ play(self, "knock")
+- else:
+    ~ play(self, "thud")
+}
 A heavy hatch, and a new lock on it. {pip_told: You knock. Far below, something knocks back.|New locks are for old secrets.}
 -> DONE
 
 = unlock
+~ play(self, "unlock")
 The lock turns as if it had been waiting.
 ~ set_state(self, "open")
 ~ drop(CellarKey)

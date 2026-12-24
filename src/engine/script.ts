@@ -10,6 +10,7 @@ export interface Host {
   choose(options: string[]): Promise<number>
   toast(text: string): void
   bark(id: string, text: string): void
+  play(id: string, sound: string): void
   setState(id: string, state: string): void
   getState(id: string): string
   countState(type: string, state: string): number
@@ -43,6 +44,7 @@ export class Script {
       }, false)
     act('toast', (t: string) => host.toast(t))
     act('bark', (id: string, t: string) => host.bark(id, t))
+    act('play', (id: string, sound: string) => host.play(id, sound))
     act('set_state', (id: string, st: string) => host.setState(id, st))
     act('show', (id: string) => host.show(id, true))
     act('hide', (id: string) => host.show(id, false))

@@ -19,12 +19,21 @@ export interface LightDef {
   shadows?: boolean
 }
 
+/** A looping sound. `file` is "folder/name" for an entity's own sound, or "name" for one in content/sounds. */
+export interface SoundDef {
+  file: string
+  volume?: number
+  /** Tiles away at which it fades out. Default 6. */
+  radius?: number
+}
+
 export interface EntityState {
   /** Frames to loop, or four rows of them for something that faces a direction. */
   frames?: number[]
   solid?: boolean
   castsShadow?: boolean
   light?: LightDef | null
+  sound?: SoundDef | null
 }
 
 export interface EntityDef extends EntityState {
@@ -33,6 +42,8 @@ export interface EntityDef extends EntityState {
   /** Frame size in pixels. `walks` sheets have rows down, left, right, up. */
   sprite?: { frame: [number, number]; walks?: boolean }
   fps?: number
+  /** Footstep sound. Tiles with a `step` property use "<this>_<step>" instead, where there is one. */
+  steps?: string
   /** Tiles away at which on_near fires. */
   near?: number
   /** Drawn flat on the ground, below anything standing. */
@@ -61,6 +72,10 @@ export interface GameDef {
   player: string
   /** Light that is everywhere. */
   ambient: { color: string; intensity: number }
+  soundOn: string
+  soundOff: string
+  /** Heard everywhere, and when an item changes hands. */
+  sounds?: { ambient?: SoundDef; taken?: string; dropped?: string }
 }
 
-export interface Content { game: GameDef; entities: Record<string, EntityDef>; story: string }
+export interface Content { game: GameDef; entities: Record<string, EntityDef>; story: string; /** Sound name to its file under content/. */ sounds: Record<string, string> }

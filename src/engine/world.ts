@@ -39,15 +39,19 @@ export class World {
   readonly markers = new Map<string, { x: number; y: number }>()
   readonly width: number
   readonly height: number
+  /** What the ground is, for footsteps: the `step` property of the topmost tile that has one. */
+  private readonly ground = new Map<number, string>()
   private readonly walls: Uint8Array
+  onStep: (e: Entity, ground: string) => void = () => {}
 
   constructor(map: TiledMap, tileset: TiledTileset, private readonly defs: Record<string, EntityDef>, firstgid = 1) {
     this.width = map.width
     this.height = map.height
     this.walls = new Uint8Array(map.width * map.height)
     const solid = new Set((tileset.tiles ?? []).filter((t) => t.properties?.some((p) => p.name === 'solid' && p.value === true)).map((t) => t.id + firstgid))
+    const steps = new Map((tileset.tiles ?? []).flatMap((t) => t.properties?.filter((p) => p.name === 'step').map((p) => [t.id + firstgid, String(p.value)] as const) ?? []))
     for (const layer of map.layers) {
-      layer.data?.forEach((gid, i) => { if (solid.has(gid & GID)) this.walls[i] = 1 })
+      layer.data?.forEach((gid, i) => { if (solid.has(gid & GID)) this.walls[i] = 1; const step = steps.get(gid & GID); if (step) this.ground.set(i, step) })
       for (const o of layer.objects ?? []) this.place(o, map)
     }
   }
@@ -98,6 +102,7 @@ export class World {
     const [dx, dy] = STEP[dir]
     if (this.blocked(e.x + dx, e.y + dy, e)) return false
     e.x += dx; e.y += dy; e.moving = true; e.arrive = arrive
+    this.onStep(e, this.ground.get(e.y * this.width + e.x) ?? '')
     return true
   }
 

@@ -13,6 +13,7 @@ Brandt: A deal's a deal. Go through. If you find anything a man might be hanged 
 ~ walk_to(self, "brandt_aside")
 ~ face(self, "right")
 ~ set_state("iron_gate", "open")
+~ play("iron_gate", "open")
 { not has(LedgerPage):
     ~ objective = "Search the chapel yard"
 }

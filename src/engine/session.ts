@@ -9,6 +9,8 @@ export interface Interface {
   choose(options: string[]): Promise<number>
   toast(text: string): void
   bark(e: Entity, text: string): void
+  /** A sound, and whoever makes it; none for sounds without a place. */
+  sound(key: string, at?: Entity): void
   finish(title: string, text: string): void
   inventory(items: string[]): void
   objective(text: string): void
@@ -25,6 +27,10 @@ export class Session implements Host {
 
   constructor(readonly content: Content, map: TiledMap, tileset: TiledTileset, private readonly ui: Interface, private readonly saved: (s: Save) => void = () => {}) {
     this.world = new World(map, tileset, content.entities)
+    this.world.onStep = (e, ground) => {
+      const steps = e.def.steps, own = `${steps}_${ground}`
+      if (steps) this.ui.sound(content.sounds[own] ? own : steps, e)
+    }
     this.script = new Script(content.story, this)
     this.player = new Player(this.world, this.world.get(content.game.player), {
       busy: () => this.finished || this.script.busy,
@@ -70,6 +76,11 @@ export class Session implements Host {
   choose(options: string[]) { this.player.halt(); return this.ui.choose(options) }
   toast(text: string) { this.ui.toast(text) }
   bark(id: string, text: string) { this.ui.bark(this.world.get(id), text) }
+  /** The entity's own sound, or else a shared one. */
+  play(id: string, sound: string) {
+    const e = this.world.get(id), own = `${e.def.id}/${sound}`
+    this.ui.sound(this.content.sounds[own] ? own : sound, e)
+  }
   setState(id: string, state: string) { this.world.setState(id, state) }
   getState(id: string) { return this.world.get(id).state }
   countState(type: string, state: string) { return [...this.world.entities.values()].filter((e) => e.def.id === type && e.state === state).length }
@@ -89,6 +100,9 @@ export class Session implements Host {
   inventoryChanged(items: string[]) {
     for (const i of items) if (!this.carried.includes(i)) this.ui.toast(this.content.game.taken.replace('{item}', this.itemName(i)))
     for (const i of this.carried) if (!items.includes(i)) this.ui.toast(this.content.game.dropped.replace('{item}', this.itemName(i)))
+    const heard = this.content.game.sounds, gained = items.some((i) => !this.carried.includes(i)), lost = this.carried.some((i) => !items.includes(i))
+    if (gained && heard?.taken) this.ui.sound(heard.taken)
+    else if (lost && heard?.dropped) this.ui.sound(heard.dropped)
     this.carried = items
     this.ui.inventory(items)
   }

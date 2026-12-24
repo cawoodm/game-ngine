@@ -1,6 +1,7 @@
 {
   "name": "Brandt",
   "sprite": { "frame": [32, 48], "walks": true },
+  "steps": "player/step",
   "solid": true,
   "castsShadow": true
 }

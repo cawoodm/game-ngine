@@ -10,6 +10,8 @@ export interface UiHooks {
   above(e: Entity): { x: number; y: number }
   useItem(item: string): void
   restart(): void
+  sound(key: string, at?: Entity): void
+  mute(muted: boolean): void
 }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const n = document.createElement(tag)
@@ -22,19 +24,24 @@ export class Ui implements Interface {
   hooks!: UiHooks
   private readonly goal = el('p', 'goal')
   private readonly satchel = el('button', 'satchel')
+  private readonly soundButton = el('button', 'sound')
   private readonly toasts = el('div', 'toasts')
   private readonly barks = new Map<HTMLElement, Entity>()
   private readonly box = el('section', 'box modal')
   private items: string[] = []
   private closeTimer = 0
 
-  constructor(private readonly root: HTMLElement, private readonly content: Content) {
+  constructor(private readonly root: HTMLElement, private readonly content: Content, private muted: boolean) {
     this.toasts.setAttribute('role', 'status')
     this.box.hidden = true
     this.goal.hidden = true
     this.satchel.type = 'button'
     this.satchel.onclick = () => this.openSatchel()
-    root.append(this.goal, this.satchel, this.toasts, this.box)
+    this.soundButton.type = 'button'
+    // Let go of the focus after a tap, so that Space goes back to using things.
+    this.soundButton.onclick = (e) => { this.toggleSound(); if (e.detail) this.soundButton.blur() }
+    this.labelSound()
+    root.append(this.goal, this.satchel, this.soundButton, this.toasts, this.box)
     this.inventory([])
   }
 
@@ -104,6 +111,10 @@ export class Ui implements Interface {
   private open(): void { clearTimeout(this.closeTimer); this.box.hidden = false }
   /** Closing waits a moment, so a run of lines does not flicker. */
   private close(): void { clearTimeout(this.closeTimer); this.box.onclick = null; this.closeTimer = window.setTimeout(() => { this.box.hidden = true; this.box.replaceChildren() }, 60) }
+
+  toggleSound(): void { this.muted = !this.muted; this.labelSound(); this.hooks.mute(this.muted) }
+  private labelSound(): void { this.soundButton.textContent = this.muted ? this.content.game.soundOff : this.content.game.soundOn }
+  sound(key: string, at?: Entity): void { this.hooks.sound(key, at) }
 
   toast(text: string): void {
     const t = el('p', '', text)

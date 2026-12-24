@@ -84,7 +84,7 @@ const entities = [
   obj('ledger_page', 17, 6), obj('grave', 16, 6, { name: 'fresh_grave', props: { state: 'fresh' } }),
   ...[[16, 8], [18, 8], [18, 4], [16, 4], [20, 4], [32, 8], [34, 8], [36, 7], [30, 8], [35, 5]].map(([x, y], n) => obj('grave', x, y, { name: `grave_${n + 1}` })),
   obj('window_glow', 4, 18, { name: 'glow_inn_1' }), obj('window_glow', 6, 18, { name: 'glow_inn_2' }), obj('window_glow', 25, 5, { name: 'glow_chapel_1' }), obj('window_glow', 31, 5, { name: 'glow_chapel_2' }), obj('window_glow', 35, 19, { name: 'glow_vey' }),
-  obj('chapel_yard', 20, 9, { w: 2 }),
+  obj('chapel_yard', 20, 9, { w: 2 }), obj('canal', 0, 23, { w: W, h: 3 }),
 ]
 const markers = [obj('marker', 19, 12, { name: 'brandt_aside' }), obj('marker', 33, 13, { name: 'cellar_mouth' })]
 
@@ -100,6 +100,9 @@ for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.roof 
 for (const b of [T.stoneTop, T.stoneBase, T.timberTop, T.timberBase]) for (let c = 0; c < 4; c++) tiles.push({ id: b + c, properties: prop({ solid: true }) })
 for (const f of [T.fence, T.fenceV]) tiles.push({ id: f, properties: prop({ castsShadow: true, solid: true }) })
 for (let f = 0; f < 4; f++) tiles.push({ id: T.water + f, properties: prop({ solid: true }), ...(f === 0 && { animation: [0, 1, 2, 3].map((k) => ({ duration: 260, tileid: T.water + k })) }) })
+const step = (value) => [{ name: 'step', type: 'string', value }]
+for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.earth + r * 8 + c, properties: step('grass') })
+tiles.push({ id: T.plank, properties: step('wood') })
 const tileset = { type: 'tileset', version: '1.10', tiledversion: '1.11.2', name: 'ward', image: 'tiles.png', imagewidth: 256, imageheight: 352, margin: 0, spacing: 0,
   tilewidth: S, tileheight: S, columns: 8, tilecount: 88, tiles: tiles.sort((a, b) => a.id - b.id) }
 writeFileSync(`${dir}/map.tmj`, JSON.stringify(map, null, 1).replace(/\[\s+([\d,\s]+?)\s+\]/g, (_, n) => `[${n.replace(/\s+/g, '')}]`))

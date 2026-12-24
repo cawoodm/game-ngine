@@ -10,6 +10,7 @@ The oil smells wrong. Thin, and sweet, like a sickroom.
 
 = last
 The last lamp catches. For the first time in three nights the ward has edges.
+~ play("chapel_yard", "bell")
 Up at the chapel gate, somebody shifts their boots.
 { state("iron_gate") == "closed":
     ~ objective = "Speak to the watchman at the chapel gate"

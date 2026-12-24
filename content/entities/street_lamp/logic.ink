@@ -5,6 +5,7 @@
     -> street_lamp_says.burning
 }
 ~ set_state(self, "lit")
+~ play(self, "light")
 { lamps_lit():
 - 1: -> street_lamp_says.first
 - LAMPS: -> street_lamp_says.last

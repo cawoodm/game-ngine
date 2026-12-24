@@ -15,7 +15,7 @@ npm run build    # static site in dist/
 ```
 
 **Controls.** Flick to run, hold and drag to steer, tap a place to walk there, tap a person or thing
-to use it. On a keyboard: arrows or WASD, Space to use.
+to use it. On a keyboard: arrows or WASD, Space to use, M for sound.
 
 **Publishing.** Every push to `main` runs the tests, builds, and publishes to GitHub Pages
 (`.github/workflows/pages.yml`). Set Settings > Pages > Source to "GitHub Actions" once.
@@ -32,6 +32,8 @@ content/                    the game: no code
     logic.ink               what happens, and when
     dialog.ink              what is said
     sprite.png              + sprite.normal.png
+    <name>.wav              sounds only this entity makes
+  sounds/                   sounds anything may use
 src/engine/                 the engine: knows no names, items or lines
 tools/                      content checker, art generator, first-draft map
 ```
@@ -76,11 +78,27 @@ misspelt ids and undeclared items.
 
 ### Commands
 
-Declared in `content/story/lib.ink`: `toast`, `bark`, `set_state`, `show`, `hide`, `face`, `walk_to`,
+Declared in `content/story/lib.ink`: `toast`, `bark`, `set_state`, `show`, `hide`, `play`, `face`, `walk_to`,
 `wait`, `finish`, and the questions `state` and `count_state`. `walk_to` goes to a named `marker`
 object in the map.
 
 A line starting `Name: ` is speech, and shows that entity's portrait. Any other line is narration.
+
+### Sound
+
+Drop a `.wav`, `.mp3`, `.m4a` or `.ogg` into the entity's folder and play it from a script:
+
+```ink
+~ play(self, "purr")
+```
+
+It is heard from where the entity stands: quieter with distance, and to the left or right. A name that is
+not in the folder is looked up in `content/sounds/`. The rest is data:
+
+- **Loops:** `"sound": { "file": "cat/purr", "radius": 5, "volume": 0.5 }` in `entity.json`, also per state.
+- **Footsteps:** `"steps": "player/step"` on anyone who walks. A tile with a `step` property in Tiled, such as
+  `wood`, plays `step_wood` instead. New ground needs only the property and the file.
+- **Rain and items:** `sounds` in `game.json`.
 
 ### Items
 
@@ -104,6 +122,7 @@ Scripts use `take(Bread)`, `drop(Bread)` and `has(Bread)`. The satchel simply sh
 | `solid`, `castsShadow`, `flat`, `hidden` | blocks the way; blocks light; lies on the ground; starts out of sight |
 | `light` | `color`, `radius` in tiles, `intensity`, `flicker`, `offset`, `shadows` |
 | `states`, `state` | named overrides of `frames`, `solid`, `castsShadow`, `light`; and the first one |
+| `sound`, `steps` | looping sound; footsteps |
 | `near`, `fps` | reach of `on_near`; animation speed |
 
 Whoever carries a light should not cast shadows, or they stand in their own dark.
@@ -116,7 +135,7 @@ finite, and the tileset beside the map. Tiles with the property `solid` block mo
 
 The built site carries the map as `.json`, because many hosts refuse Tiled's own file extensions.
 
-`npm run art` redraws the generated sprites and tiles and **overwrites** any you have replaced under
+`npm run art` redraws the generated sprites and tiles, and `npm run sounds` the generated sounds. Both **overwrite** any you have replaced under
 the same name. `npm run seed-map` only writes a map if there is none.
 
 ## Good to know

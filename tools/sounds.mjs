@@ -1,0 +1,97 @@
+// npm run sounds — synthesises every generated sound into content/.
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { rng } from './paint.mjs'
+
+const RATE = 22050, TAU = Math.PI * 2
+const R = rng(41)
+const noise = () => R() * 2 - 1
+const make = (seconds, fn = () => 0) => Float64Array.from({ length: Math.round(seconds * RATE) }, (_, i) => fn(i / RATE, i))
+
+/** Two-pole resonant filter; kind is 'low' or 'band'. Run twice round for loops so the ends meet. */
+function filter(a, kind, freq, q = 0.7, loop = false) {
+  const w = (TAU * freq) / RATE, al = Math.sin(w) / (2 * q), c = Math.cos(w), a0 = 1 + al
+  const [b0, b1, b2] = kind === 'low' ? [(1 - c) / 2, 1 - c, (1 - c) / 2] : [al, 0, -al]
+  const out = new Float64Array(a.length)
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0
+  for (let pass = loop ? 0 : 1; pass < 2; pass++) for (let i = 0; i < a.length; i++) {
+    const y = (b0 * a[i] + b1 * x1 + b2 * x2 + 2 * c * y1 - (1 - al) * y2) / a0
+    x2 = x1; x1 = a[i]; y2 = y1; y1 = y; out[i] = y
+  }
+  return out
+}
+/** Add b into a at a time, wrapping round the end so loops stay seamless. */
+function add(a, b, at = 0, gain = 1, wrap = false) {
+  const o = Math.round(at * RATE)
+  for (let i = 0; i < b.length; i++) { const k = wrap ? (o + i) % a.length : o + i; if (k < a.length) a[k] += b[i] * gain }
+  return a
+}
+const hit = (seconds, freq, q, decay, kind = 'band') => filter(make(seconds, (t) => noise() * Math.exp(-t / decay)), kind, freq, q)
+/** Struck metal or glass: partials are [ratio, level, seconds to fade]. */
+const ring = (seconds, f, partials) => make(seconds, (t) => partials.reduce((s, [r, l, d]) => s + Math.sin(TAU * f * r * t) * l * Math.exp(-t / d), 0) * Math.min(1, t / 0.002))
+const drop = (f, len = 0.09) => make(len, (t) => Math.sin(TAU * (f * t + f * 2.2 * t * t)) * Math.exp(-t / (len / 4)) * Math.min(1, t / 0.003))
+
+function save(name, a, peak, loop = false) {
+  const max = a.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-9), b = Buffer.alloc(44 + a.length * 2)
+  b.write('RIFF', 0); b.writeUInt32LE(36 + a.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22)
+  b.writeUInt32LE(RATE, 24); b.writeUInt32LE(RATE * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(a.length * 2, 40)
+  a.forEach((v, i) => { const fade = loop ? 1 : Math.min(1, (a.length - i) / 300); b.writeInt16LE(Math.round((v / max) * peak * fade * 32767), 44 + i * 2) })
+  const file = `content/${name}.wav`
+  mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, b)
+}
+
+// Loops
+{
+  const n = 7
+  const rain = filter(make(n, noise), 'band', 2600, 0.35, true)
+  add(rain, filter(make(n, noise), 'low', 420, 0.7, true), 0, 0.9)
+  for (let i = 0; i < 420; i++) add(rain, hit(0.03, 1800 + R() * 4500, 3, 0.004), R() * n, 0.5 + R() * 1.4, true)
+  save('sounds/rain', rain, 0.6, true)
+}
+{
+  const n = 6, flow = filter(make(n, noise), 'low', 300, 0.8, true)
+  for (let i = 0; i < 90; i++) add(flow, drop(180 + R() * 420, 0.12 + R() * 0.12), R() * n, 0.05 + R() * 0.12, true)
+  save('entities/canal/flow', flow, 0.6, true)
+}
+{
+  const n = 5, burn = filter(make(n, noise), 'low', 190, 0.9, true)
+  for (let i = 0; i < 55; i++) add(burn, hit(0.02, 1500 + R() * 3000, 2, 0.003), R() * n, 0.15 + R() * 0.7, true)
+  save('entities/street_lamp/burn', burn, 0.5, true)
+}
+
+// Steps
+save('entities/player/step', add(add(make(0.13), hit(0.13, 240, 1.2, 0.022, 'low'), 0, 2), hit(0.05, 2300, 1.2, 0.007), 0.004, 0.7), 0.4)
+save('entities/player/step_wood', add(add(make(0.2), ring(0.2, 118, [[1, 1, 0.045], [2.3, 0.4, 0.025]])), hit(0.06, 900, 1.5, 0.01), 0, 0.8), 0.42)
+save('entities/player/step_grass', filter(make(0.18, (t) => noise() * Math.sin(Math.PI * Math.min(1, t / 0.18)) ** 2 * (0.5 + 0.5 * R())), 'band', 1500, 0.6), 0.22)
+
+// Things
+save('sounds/take', add(add(make(0.6), hit(0.1, 900, 0.7, 0.03), 0, 0.5), ring(0.5, 660, [[1, 0.3, 0.16], [1.5, 0.22, 0.12]]), 0.05), 0.32)
+save('sounds/drop', add(add(make(0.5), hit(0.1, 700, 0.7, 0.03), 0, 0.5), ring(0.42, 392, [[1, 0.3, 0.13], [0.75, 0.22, 0.12]]), 0.05), 0.32)
+{
+  const a = filter(make(1.1, (t) => noise() * (t < 0.09 ? t / 0.09 : Math.exp(-(t - 0.09) / 0.22))), 'low', 620, 0.9)
+  for (let i = 0; i < 16; i++) add(a, hit(0.03, 1800 + R() * 3000, 2, 0.004), R() * 0.7, 0.5 + R())
+  save('entities/street_lamp/light', a, 0.6)
+}
+const creak = (seconds, from, to) => {
+  let ph = 0
+  const buzz = make(seconds, (t) => { const k = t / seconds; ph += (from + (to - from) * k + Math.sin(t * 23) * 9) / RATE; return ((ph % 1) < 0.12 ? 1 : 0) * Math.sin(Math.PI * k) ** 0.6 * (0.6 + 0.4 * noise()) })
+  return add(filter(buzz, 'band', 820, 5), filter(buzz, 'band', 1730, 7), 0, 0.6)
+}
+const clank = ring(0.7, 310, [[1, 1, 0.12], [2.76, 0.6, 0.09], [5.4, 0.35, 0.05], [8.9, 0.2, 0.03]])
+save('entities/iron_gate/open', add(add(add(make(2.3), clank, 0, 0.5), creak(1.3, 62, 105), 0.25, 3), clank, 1.6, 0.9), 0.55)
+save('entities/iron_gate/rattle', [0, 0.11, 0.19, 0.33].reduce((a, t, i) => add(a, clank, t, 0.9 - i * 0.18), make(0.9)), 0.4)
+const knock = add(ring(0.3, 92, [[1, 1, 0.06], [2.1, 0.5, 0.03]]), hit(0.05, 700, 1, 0.008), 0, 0.8)
+{
+  const a = make(2.2), far = filter(knock, 'low', 170, 0.9)
+  for (const t of [0, 0.22, 0.44]) add(a, knock, t)
+  for (const t of [1.2, 1.46, 1.72]) add(a, far, t, 0.8)
+  save('entities/cellar_door/knock', a, 0.6)
+}
+save('entities/cellar_door/thud', knock, 0.5)
+save('entities/cellar_door/unlock', add(add(add(make(1.9), clank, 0, 0.35), clank, 0.16, 0.5), add(creak(1.1, 48, 80), knock, 0.95, 0.5), 0.4, 2), 0.55)
+save('entities/chapel_yard/bell', ring(5, 220, [[0.5, 0.5, 1.9], [1, 0.8, 1.4], [1.19, 0.5, 1.1], [1.5, 0.3, 0.8], [2, 0.6, 0.7], [2.67, 0.25, 0.4], [3.01, 0.2, 0.3]]), 0.6)
+{
+  const a = make(1.6)
+  for (const [t, g] of [[0, 1], [0.13, 0.4], [0.27, 0.2], [0.42, 0.1], [0.8, 0.5], [0.93, 0.2]]) add(a, drop(620, 0.16), t, g)
+  save('entities/well/drip', a, 0.35)
+}

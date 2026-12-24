@@ -11,7 +11,7 @@
  "tilewidth": 32,
  "tileheight": 32,
  "nextlayerid": 9,
- "nextobjectid": 51,
+ "nextobjectid": 52,
  "layers": [
   {
    "id": 45,
@@ -544,6 +544,17 @@
      "y": 288,
      "width": 64,
      "height": 32,
+     "rotation": 0,
+     "visible": true
+    },
+    {
+     "id": 51,
+     "name": "",
+     "type": "canal",
+     "x": 0,
+     "y": 736,
+     "width": 1280,
+     "height": 96,
      "rotation": 0,
      "visible": true
     }

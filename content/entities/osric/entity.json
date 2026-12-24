@@ -1,6 +1,7 @@
 {
   "name": "Osric",
   "sprite": { "frame": [32, 48], "walks": true },
+  "steps": "player/step",
   "hidden": true,
   "solid": true,
   "castsShadow": true

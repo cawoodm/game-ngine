@@ -1,6 +1,7 @@
 import '@fontsource/im-fell-english/latin-400.css'
 import './style.css'
 import content from 'virtual:content'
+import { Audio } from './engine/audio'
 import { bindInput } from './engine/input'
 import { Rain } from './engine/rain'
 import { Renderer } from './engine/render'
@@ -19,9 +20,16 @@ const store = {
   clear() { try { localStorage.removeItem(KEY) } catch { /* nothing to clear */ } },
 }
 
+const MUTED = 'muted'
+const muted = { // kept apart from the save, so that starting again keeps it
+  read: () => { try { return localStorage.getItem(MUTED) === '1' } catch { return false } },
+  write: (v: boolean) => { try { localStorage.setItem(MUTED, v ? '1' : '0') } catch { /* private mode */ } },
+}
+
 async function main(): Promise<void> {
   document.title = content.game.title
-  const ui = new Ui($('ui'), content)
+  const audio = new Audio(content, base, muted.read())
+  const ui = new Ui($('ui'), content, audio.muted)
   addEventListener('unhandledrejection', (e) => { console.error(e.reason) })
   const file = async <T,>(name: string): Promise<T> => {
     const r = await fetch(`${base}content/maps/${content.game.map}/${name}`)
@@ -48,6 +56,8 @@ async function main(): Promise<void> {
     icon: (id) => { const f = content.entities[id]?.sprite?.frame; return f ? crop(id, 0, 0, f[0], f[1]) : null },
     above: (e) => renderer.above(e),
     useItem: (item) => session.useItem(item),
+    sound: (key, at) => audio.play(key, at, session.player.self),
+    mute: (v) => { audio.muted = v; muted.write(v) },
     restart: () => { store.clear(); location.reload() },
   }
 
@@ -68,21 +78,26 @@ async function main(): Promise<void> {
     renderer.draw(Math.min(real, 0.2), session!.player.self)
     rain.draw(dt, renderer.above(session!.player.self))
     ui.follow()
+    audio.update(session!.world, session!.player.self)
     requestAnimationFrame(frame)
   }
   requestAnimationFrame(frame)
   $('loading').remove()
 
-  if (import.meta.env.DEV) Object.assign(window, { session: () => session, renderer })
+  if (import.meta.env.DEV) Object.assign(window, { session: () => session, renderer, audio })
 
   const save = store.read()
-  if ((await ui.title(!!save)) === 'resume' && save) {
+  const how = await ui.title(!!save)
+  audio.start()
+  if (how === 'resume' && save) {
     try { session!.restore(save) } catch (e) { console.warn('Save does not fit this version; starting over', e); begin(); void session!.start() }
   } else { store.clear(); void session!.start() }
 
   // Walking alone does not trigger a save, so keep the position when the page is put away.
   addEventListener('pagehide', () => session.checkpoint())
   document.addEventListener('visibilitychange', () => { if (document.hidden) session.checkpoint() })
+
+  addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey) ui.toggleSound() })
 
   bindInput(canvas, {
     go: (d) => { if (!session.script.busy) session.player.go(d) },

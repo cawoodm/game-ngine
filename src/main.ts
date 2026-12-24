@@ -4,7 +4,6 @@ import content from 'virtual:content'
 import { Audio } from './engine/audio'
 import { CHANNELS, DEFAULT_VOLUME, type Volumes } from './engine/content'
 import { bindInput } from './engine/input'
-import { Rain } from './engine/rain'
 import { Renderer } from './engine/render'
 import { Session, type Save } from './engine/session'
 import { Ui } from './engine/ui'
@@ -48,7 +47,6 @@ async function main(): Promise<void> {
   const renderer = new Renderer(canvas, content, base, MAP)
   const [map] = await Promise.all([file<TiledMap & { tilesets: { source: string }[] }>(MAP), renderer.load()])
   const tileset = await file<TiledTileset>(map.tilesets[0]!.source)
-  const rain = new Rain($<HTMLCanvasElement>('rain'))
 
   let session: Session
   const begin = () => { session = new Session(content, map, tileset, ui, (s) => store.write(s)); renderer.show(session.world) }
@@ -71,9 +69,8 @@ async function main(): Promise<void> {
   }
 
   begin()
-  const resize = () => { renderer.resize(); rain.resize() }
-  resize()
-  addEventListener('resize', resize)
+  renderer.resize()
+  addEventListener('resize', () => renderer.resize())
   let last = performance.now()
   // The press that ends a conversation must not start it again.
   let talkedAt = -1e9
@@ -85,7 +82,6 @@ async function main(): Promise<void> {
     session!.update(dt)
     if (session!.script.busy) talkedAt = now
     renderer.draw(Math.min(real, 0.2), session!.player.self)
-    rain.draw(dt, renderer.above(session!.player.self))
     ui.follow()
     audio.update(session!.world, session!.player.self)
     requestAnimationFrame(frame)

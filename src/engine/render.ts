@@ -4,6 +4,7 @@ import { WebGPURenderer } from 'three/webgpu'
 import { Flatland, Light2D, Sprite2D, TileMap2D, TiledLoader, type SpriteFrame } from 'three-flatland'
 import { DefaultLightEffect, NormalMapProvider } from '@three-flatland/presets'
 import type { Content, EntityDef, Facing, LightDef } from './content'
+import { Rain } from './rain'
 import type { Entity, World } from './world'
 
 const ROW: Record<Facing, number> = { down: 0, left: 1, right: 2, up: 3 }
@@ -32,6 +33,7 @@ export class Renderer {
   readonly sheets = new Map<string, Sheet>()
   private readonly gpu: WebGPURenderer
   private readonly flat: Flatland
+  private readonly rain = new Rain()
   private readonly camera = new OrthographicCamera(0, 1, 1, 0, 0.1, 1000)
   private readonly views = new Map<string, View>()
   private tiles!: TileMap2D
@@ -75,6 +77,7 @@ export class Renderer {
       })
     }
     this.flat.add(this.tiles)
+    this.flat.addPass(this.rain.pass)
   }
 
   /** All entity sheets share one texture, so sprites of any kind sort against each other. */
@@ -170,6 +173,7 @@ export class Renderer {
       this.updateLight(v, e.visible ? look.light : null, x, foot + (e.h * T) / 2, left, bottom, vw, vh)
     }
     this.tiles.update(dt * 1000)
+    this.rain.update(Math.min(dt, 0.05), [left, bottom], [vw, vh], [(focus.px + 0.5) * T, H - (focus.py + 0.5) * T + 16])
     this.flat.render(this.gpu)
   }
 

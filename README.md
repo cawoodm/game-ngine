@@ -3,7 +3,7 @@
 A small engine for swipe-controlled, top-down story games lit by a moving lantern, and the game it
 ships with: **The Dark Ward**, a noir mystery in a rainy medieval city.
 
-- **Rendering:** [three-flatland](https://github.com/thejustinwalsh/three-flatland) (WebGPU, falling back to WebGL 2) with normal-mapped floors and real shadows
+- **Rendering:** [three-flatland](https://github.com/thejustinwalsh/three-flatland) (WebGL 2; add `?webgpu` to the address to try WebGPU, which stays black on some iPhones) with normal-mapped floors and real shadows
 - **Maps:** [Tiled](https://www.mapeditor.org/) JSON
 - **Story:** [Ink](https://github.com/inkle/ink/blob/master/Documentation/WritingWithInk.md). Dialogue, events, characters and inventory are all scripts
 
@@ -143,7 +143,7 @@ A script moves on with `~ travel("bright-wood", "Ending title", "Ending text")`.
 and the variable `scene` says where the player is. Add `?scene=bright-wood` to the address to try a scene without
 touching your saved game.
 
-If a device draws nothing, open the game with `?debug` to see its graphics details and errors, or `?webgl` to avoid WebGPU.
+If a device draws nothing, open the game with `?debug` to see its graphics details and errors.
 
 ## Editing a map
 

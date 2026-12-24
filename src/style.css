@@ -5,10 +5,6 @@ canvas { image-rendering: pixelated }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
 #ui { pointer-events: none }
 #ui { position: fixed; inset: 0 }
-/* An unseen layer over the game. With nothing on top, a browser may hand the canvas straight to the display, and on at
-   least one device that showed only black until a dialog opened. It never stops moving, so that it stays a layer. */
-#ui::before { content: ''; position: absolute; inset: 0; background: #000; opacity: .004; will-change: opacity; animation: unseen 2s linear infinite alternate }
-@keyframes unseen { to { opacity: .008 } }
 #ui button, .modal { pointer-events: auto }
 p, h1, h2 { margin: 0; font-weight: 400 }
 [hidden] { display: none !important }

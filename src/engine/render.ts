@@ -52,7 +52,8 @@ export class Renderer {
   private slow = 0
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly content: Content, private readonly base: string, private readonly mapFile: string) {
-    this.gpu = new WebGPURenderer({ canvas, antialias: false, forceWebGL: new URLSearchParams(location.search).has('webgl') })
+    // WebGL 2 unless asked: with WebGPU, iPhones showed only black until a dialog opened, and so few draw calls gain nothing from it.
+    this.gpu = new WebGPURenderer({ canvas, antialias: false, forceWebGL: !new URLSearchParams(location.search).has('webgpu') })
     this.camera.position.z = 100
   }
 

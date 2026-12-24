@@ -37,7 +37,7 @@ const settings = { // kept apart from the save, so that starting again keeps the
   write: (s: Settings) => { try { localStorage.setItem(SETTINGS, JSON.stringify(s)) } catch { /* private mode */ } },
 }
 
-/** ?debug lists what goes wrong on screen, for devices without a console. ?webgl avoids WebGPU. */
+/** ?debug lists what goes wrong on screen, for devices without a console. ?webgpu tries WebGPU. */
 const report = new URLSearchParams(location.search).has('debug') ? document.createElement('pre') : null
 if (report) {
   report.id = 'report'

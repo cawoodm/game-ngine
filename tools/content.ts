@@ -71,7 +71,7 @@ export function loadContent(root: string): Content {
   }
   const heard = (where: string, key?: string) => { if (key && !sounds[key]) problems.push(`${where}: no sound called "${key}"`) }
   for (const e of Object.values(entities)) for (const key of [e.steps, ...[e, ...Object.values(e.states ?? {})].map((s) => s.sound?.file)]) heard(`${e.id}/entity.json`, key)
-  for (const key of [game.sounds?.ambient?.file, game.sounds?.taken, game.sounds?.dropped]) heard('game.json', key)
+  for (const key of [game.sounds?.music?.file, game.sounds?.ambient?.file, game.sounds?.taken, game.sounds?.dropped]) heard('game.json', key)
   for (const e of Object.values(entities)) if (e.item && !items.has(e.item)) problems.push(`${e.id}: item "${e.item}" is not declared in any LIST`)
 
   if (problems.length) throw new Error(`Content problems:\n  - ${problems.join('\n  - ')}`)

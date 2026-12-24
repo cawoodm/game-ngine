@@ -1,5 +1,5 @@
 // Plays sounds from where they happen. The game is complete without it: every failure here is silence.
-import type { Content, SoundDef } from './content'
+import { CHANNELS, DEFAULT_VOLUME, type Channel, type Content, type SoundDef, type Volumes } from './content'
 import type { Entity, World } from './world'
 
 interface Loop { source: AudioBufferSourceNode; gain: GainNode; pan: StereoPannerNode }
@@ -7,12 +7,13 @@ interface Loop { source: AudioBufferSourceNode; gain: GainNode; pan: StereoPanne
 export class Audio {
   private ctx: AudioContext | null = null
   private master!: GainNode
+  private readonly channels = {} as Record<Channel, GainNode>
   private readonly files = new Map<string, Promise<ArrayBuffer | null>>()
   private readonly buffers = new Map<string, AudioBuffer>()
   private readonly loops = new Map<string, Loop>()
   private touched = false
 
-  constructor(private readonly content: Content, base: string, private off: boolean) {
+  constructor(private readonly content: Content, base: string, private readonly volumes: Volumes) {
     for (const [key, path] of Object.entries(content.sounds)) this.files.set(key, fetch(`${base}content/${path}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null))
     // Browsers block sound until the first touch, click or key, and phones take it away again after a call or a
     // switch of app. So nothing is opened before then, and every later press checks. Safari counts touchend and
@@ -21,11 +22,18 @@ export class Audio {
     document.addEventListener('visibilitychange', () => { if (document.hidden) void this.ctx?.suspend(); else this.wake() })
   }
 
-  get muted(): boolean { return this.off }
-  set muted(v: boolean) { this.off = v; if (v) void this.ctx?.suspend(); else this.wake() }
+  /** With everything at zero, let go of the speaker, so that a phone can go on playing its own music. */
+  private get silent(): boolean { return CHANNELS.every((c) => !this.volumes[c]) }
+
+  setVolume(channel: Channel, volume: number): void {
+    this.volumes[channel] = volume
+    if (this.silent) { void this.ctx?.suspend(); return }
+    this.wake()
+    if (this.ctx) this.channels[channel].gain.setTargetAtTime(level(volume), this.ctx.currentTime, 0.03)
+  }
 
   private wake(): void {
-    if (!this.touched || this.off || document.hidden) return
+    if (!this.touched || this.silent || document.hidden) return
     try {
       if (!this.ctx) this.open()
       if (this.ctx!.state !== 'running') void this.ctx!.resume().catch(() => {})
@@ -43,6 +51,11 @@ export class Audio {
     const limiter = ctx.createDynamicsCompressor() // lets the mix be loud without clipping when sounds pile up
     limiter.threshold.value = -8; limiter.ratio.value = 12; limiter.attack.value = 0.002; limiter.release.value = 0.15
     this.master.connect(limiter).connect(ctx.destination)
+    for (const c of CHANNELS) {
+      this.channels[c] = ctx.createGain()
+      this.channels[c].gain.value = level(this.volumes[c])
+      this.channels[c].connect(this.master)
+    }
     // Older iPhones only unlock once something is played during the press itself.
     const silence = ctx.createBufferSource()
     silence.buffer = ctx.createBuffer(1, 1, ctx.sampleRate)
@@ -58,7 +71,7 @@ export class Audio {
     const ctx = this.ctx, buffer = this.buffers.get(key)
     if (!ctx || ctx.state !== 'running' || !buffer) return
     const { distance, side } = at && listener ? bearing(at, listener) : { distance: 0, side: 0 }
-    const { source, gain, pan } = this.voice(ctx, buffer)
+    const { source, gain, pan } = this.voice(ctx, buffer, 'effects')
     source.playbackRate.value = 0.92 + Math.random() * 0.16 // no two footsteps alike
     gain.gain.value = 1 / (1 + distance / 7)
     pan.pan.value = side
@@ -69,8 +82,9 @@ export class Audio {
   update(world: World, listener: Entity): void {
     const ctx = this.ctx
     if (!ctx || ctx.state !== 'running') return
-    const ambient = this.content.game.sounds?.ambient
-    if (ambient) this.loop('', ambient, ambient.volume ?? 1, 0)
+    const { music, ambient } = this.content.game.sounds ?? {}
+    if (music) this.loop(':music', music, music.volume ?? 1, 0, 'music')
+    if (ambient) this.loop(':ambient', ambient, ambient.volume ?? 1, 0)
     for (const e of world.entities.values()) {
       const def = e.visible ? world.look(e).sound : null
       const { distance, side } = def ? bearing(e, listener) : { distance: 0, side: 0 }
@@ -79,7 +93,7 @@ export class Audio {
     }
   }
 
-  private loop(id: string, def: SoundDef | null, volume: number, side: number): void {
+  private loop(id: string, def: SoundDef | null, volume: number, side: number, channel: Channel = 'ambient'): void {
     const ctx = this.ctx!
     let l = this.loops.get(id)
     if (!volume || !def) { // out of earshot
@@ -89,24 +103,27 @@ export class Audio {
     if (!l) {
       const buffer = this.buffers.get(def.file)
       if (!buffer) return
-      l = this.voice(ctx, buffer)
+      l = this.voice(ctx, buffer, channel)
       l.source.loop = true
       l.gain.gain.value = 0
-      l.source.start(0, Math.random() * buffer.duration) // so that neighbours do not crackle in step
+      l.source.start(0, channel === 'music' ? 0 : Math.random() * buffer.duration) // so that neighbours do not crackle in step
       this.loops.set(id, l)
     }
     l.gain.gain.setTargetAtTime(volume, ctx.currentTime, 0.12)
     l.pan.pan.setTargetAtTime(side, ctx.currentTime, 0.12)
   }
 
-  private voice(ctx: AudioContext, buffer: AudioBuffer): Loop {
+  private voice(ctx: AudioContext, buffer: AudioBuffer, channel: Channel): Loop {
     const source = ctx.createBufferSource(), gain = ctx.createGain(), pan = ctx.createStereoPanner()
     source.buffer = buffer
-    source.connect(gain).connect(pan).connect(this.master)
+    source.connect(gain).connect(pan).connect(this.channels[channel])
     source.onended = () => { pan.disconnect() }
     return { source, gain, pan }
   }
 }
+
+/** Slider position to loudness: the default leaves the mix as made, with room above it. */
+export const level = (volume: number): number => (volume / DEFAULT_VOLUME) ** 1.6
 
 /** Distance in tiles to the nearest part of a thing, and how far to the left (-) or right (+) that is. */
 export function bearing(at: Entity, listener: Entity): { distance: number; side: number } {

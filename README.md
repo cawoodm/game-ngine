@@ -15,7 +15,7 @@ npm run build    # static site in dist/
 ```
 
 **Controls.** Flick to run, hold and drag to steer, tap a place to walk there, tap a person or thing
-to use it. On a keyboard: arrows or WASD, Space to use, M for sound.
+to use it. On a keyboard: arrows or WASD, Space to use. Volumes are under Settings.
 
 **Publishing.** Every push to `main` runs the tests, builds, and publishes to GitHub Pages
 (`.github/workflows/pages.yml`). Set Settings > Pages > Source to "GitHub Actions" once.
@@ -98,7 +98,10 @@ not in the folder is looked up in `content/sounds/`. The rest is data:
 - **Loops:** `"sound": { "file": "cat/purr", "radius": 5, "volume": 0.5 }` in `entity.json`, also per state.
 - **Footsteps:** `"steps": "player/step"` on anyone who walks. A tile with a `step` property in Tiled, such as
   `wood`, plays `step_wood` instead. New ground needs only the property and the file.
-- **Rain and items:** `sounds` in `game.json`.
+- **Music, rain and items:** `sounds` in `game.json`.
+
+Players set three volumes under Settings: *Music*, *Ambient* (rain and every looping `sound`) and *Effects*
+(footsteps, items and everything a script plays).
 
 ### Items
 

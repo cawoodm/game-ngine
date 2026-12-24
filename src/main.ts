@@ -2,6 +2,7 @@ import '@fontsource/im-fell-english/latin-400.css'
 import './style.css'
 import content from 'virtual:content'
 import { Audio } from './engine/audio'
+import { CHANNELS, DEFAULT_VOLUME, type Volumes } from './engine/content'
 import { bindInput } from './engine/input'
 import { Rain } from './engine/rain'
 import { Renderer } from './engine/render'
@@ -20,16 +21,24 @@ const store = {
   clear() { try { localStorage.removeItem(KEY) } catch { /* nothing to clear */ } },
 }
 
-const MUTED = 'muted'
-const muted = { // kept apart from the save, so that starting again keeps it
-  read: () => { try { return localStorage.getItem(MUTED) === '1' } catch { return false } },
-  write: (v: boolean) => { try { localStorage.setItem(MUTED, v ? '1' : '0') } catch { /* private mode */ } },
+const VOLUME = 'volume'
+const volume = { // kept apart from the save, so that starting again keeps it
+  read(): Volumes {
+    const v = Object.fromEntries(CHANNELS.map((c) => [c, DEFAULT_VOLUME])) as Volumes
+    try {
+      const kept = JSON.parse(localStorage.getItem(VOLUME) ?? 'null') as Partial<Volumes> | null
+      for (const c of CHANNELS) if (typeof kept?.[c] === 'number') v[c] = Math.min(100, Math.max(0, kept[c]))
+    } catch { /* unreadable: use the defaults */ }
+    return v
+  },
+  write: (v: Volumes) => { try { localStorage.setItem(VOLUME, JSON.stringify(v)) } catch { /* private mode */ } },
 }
 
 async function main(): Promise<void> {
   document.title = content.game.title
-  const audio = new Audio(content, base, muted.read())
-  const ui = new Ui($('ui'), content, audio.muted)
+  const volumes = volume.read()
+  const audio = new Audio(content, base, volumes)
+  const ui = new Ui($('ui'), content, volumes)
   addEventListener('unhandledrejection', (e) => { console.error(e.reason) })
   const file = async <T,>(name: string): Promise<T> => {
     const r = await fetch(`${base}content/maps/${content.game.map}/${name}`)
@@ -57,7 +66,7 @@ async function main(): Promise<void> {
     above: (e) => renderer.above(e),
     useItem: (item) => session.useItem(item),
     sound: (key, at) => audio.play(key, at, session.player.self),
-    mute: (v) => { audio.muted = v; muted.write(v) },
+    volume: (channel, v) => { audio.setVolume(channel, v); volume.write(volumes) },
     restart: () => { store.clear(); location.reload() },
   }
 
@@ -95,8 +104,6 @@ async function main(): Promise<void> {
   // Walking alone does not trigger a save, so keep the position when the page is put away.
   addEventListener('pagehide', () => session.checkpoint())
   document.addEventListener('visibilitychange', () => { if (document.hidden) session.checkpoint() })
-
-  addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !e.ctrlKey && !e.metaKey) ui.toggleSound() })
 
   bindInput(canvas, {
     go: (d) => { if (!session.script.busy) session.player.go(d) },

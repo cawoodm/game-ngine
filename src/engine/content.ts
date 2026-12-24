@@ -19,6 +19,13 @@ export interface LightDef {
   shadows?: boolean
 }
 
+/** What the player can set the volume of: music, everything that loops in the world, and everything that happens. */
+export const CHANNELS = ['music', 'ambient', 'effects'] as const
+export type Channel = (typeof CHANNELS)[number]
+/** Slider positions, 0 to 100. */
+export type Volumes = Record<Channel, number>
+export const DEFAULT_VOLUME = 70
+
 /** A looping sound. `file` is "folder/name" for an entity's own sound, or "name" for one in content/sounds. */
 export interface SoundDef {
   file: string
@@ -72,10 +79,10 @@ export interface GameDef {
   player: string
   /** Light that is everywhere. */
   ambient: { color: string; intensity: number }
-  soundOn: string
-  soundOff: string
-  /** Heard everywhere, and when an item changes hands. */
-  sounds?: { ambient?: SoundDef; taken?: string; dropped?: string }
+  close: string
+  settings: { title: string; sound: string } & Record<Channel, string>
+  /** Heard everywhere: music and ambient loop. The others play when an item changes hands. */
+  sounds?: { music?: SoundDef; ambient?: SoundDef; taken?: string; dropped?: string }
 }
 
 export interface Content { game: GameDef; entities: Record<string, EntityDef>; story: string; /** Sound name to its file under content/. */ sounds: Record<string, string> }

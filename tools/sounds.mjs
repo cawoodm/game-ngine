@@ -31,7 +31,7 @@ const hit = (seconds, freq, q, decay, kind = 'band') => filter(make(seconds, (t)
 const ring = (seconds, f, partials) => make(seconds, (t) => partials.reduce((s, [r, l, d]) => s + Math.sin(TAU * f * r * t) * l * Math.exp(-t / d), 0) * Math.min(1, t / 0.002))
 const drop = (f, len = 0.09) => make(len, (t) => Math.sin(TAU * (f * t + f * 2.2 * t * t)) * Math.exp(-t / (len / 4)) * Math.min(1, t / 0.003))
 
-function save(name, a, peak, loop = false) {
+function save(name, a, peak, loop = false, RATE = 22050) {
   const max = a.reduce((m, v) => Math.max(m, Math.abs(v)), 1e-9), b = Buffer.alloc(44 + a.length * 2)
   b.write('RIFF', 0); b.writeUInt32LE(36 + a.length * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22)
   b.writeUInt32LE(RATE, 24); b.writeUInt32LE(RATE * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(a.length * 2, 40)
@@ -94,4 +94,26 @@ save('entities/chapel_yard/bell', ring(5, 220, [[0.5, 0.5, 1.9], [1, 0.8, 1.4], 
   const a = make(1.6)
   for (const [t, g] of [[0, 1], [0.13, 0.4], [0.27, 0.2], [0.42, 0.1], [0.8, 0.5], [0.93, 0.2]]) add(a, drop(620, 0.16), t, g)
   save('entities/well/drip', a, 0.75)
+}
+
+// Music: sixteen slow bars in D minor. A lute that keeps losing its thread, over a drone.
+{
+  const bar = 2.5, n = bar * 16, music = make(n)
+  const pluck = (f, seconds = 3.2) => { // Karplus-Strong string
+    const size = Math.round(RATE / f), line = filter(make(size / RATE, noise), 'low', 2400), out = make(seconds)
+    for (let i = 0; i < out.length; i++) { const k = i % size; out[i] = line[k]; line[k] = 0.498 * (line[k] + line[(k + 1) % size]) }
+    return out.map((v, i) => v * Math.min(1, (out.length - i) / 2000))
+  }
+  const note = (semis) => 146.83 * 2 ** (semis / 12) // from D3
+  // [bar, beat, semitones above D3]
+  const tune = [[0, 0, 0], [0, 1, 7], [0, 2, 12], [1, 0, 15], [1, 2, 14], [2, 0, 12], [2, 1.5, 10], [3, 0, 7], [4, 0, -4], [4, 1, 8], [4, 2, 12], [5, 0, 15], [5, 2, 17], [6, 0, 14], [6, 2, 10], [7, 0, 9],
+    [8, 0, 0], [8, 1, 7], [8, 2, 14], [9, 0, 15], [9, 1.5, 12], [10, 0, 3], [10, 1, 10], [10, 2, 15], [11, 0, 19], [12, 0, -2], [12, 1, 10], [12, 2, 14], [13, 0, 13], [13, 2, 9], [14, 0, 0], [14, 1, 7], [14, 2, 12]]
+  const strings = make(n)
+  for (const [b, beat, s] of tune) add(strings, pluck(note(s)), (b + beat / 3) * bar + R() * 0.03, 0.75 + R() * 0.35, true)
+  add(music, strings, 0, 1)
+  for (const [t, g] of [[0.19, 0.3], [0.43, 0.22], [0.71, 0.15], [1.1, 0.09]]) add(music, filter(strings, 'low', 1500, 0.7, true), t, g, true) // a stone street's echo
+  const whole = (f) => Math.round(f * n) / n // whole cycles, so the drone meets itself
+  add(music, make(n, (t) => [[73.4, 0.5], [110, 0.35], [146.8, 0.4], [147.1, 0.3], [220, 0.16]].reduce((s, [f, l], i) => s + Math.sin(TAU * whole(f) * t) * l * (0.6 + 0.4 * Math.sin((TAU * (i + 1) * t) / n + i)), 0)), 0, 0.09)
+  const dark = filter(music, 'low', 4200, 0.7, true)
+  save('sounds/music', dark.filter((_, i) => i % 2 === 0), 0.8, true, RATE / 2)
 }

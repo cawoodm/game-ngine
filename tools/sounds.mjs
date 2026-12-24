@@ -60,17 +60,17 @@ function save(name, a, peak, loop = false) {
 }
 
 // Steps
-save('entities/player/step', add(add(make(0.13), hit(0.13, 240, 1.2, 0.022, 'low'), 0, 2), hit(0.05, 2300, 1.2, 0.007), 0.004, 0.7), 0.4)
-save('entities/player/step_wood', add(add(make(0.2), ring(0.2, 118, [[1, 1, 0.045], [2.3, 0.4, 0.025]])), hit(0.06, 900, 1.5, 0.01), 0, 0.8), 0.42)
-save('entities/player/step_grass', filter(make(0.18, (t) => noise() * Math.sin(Math.PI * Math.min(1, t / 0.18)) ** 2 * (0.5 + 0.5 * R())), 'band', 1500, 0.6), 0.22)
+save('entities/player/step', add(add(make(0.13), hit(0.13, 240, 1.2, 0.022, 'low'), 0, 2), hit(0.05, 2300, 1.2, 0.007), 0.004, 0.7), 0.95)
+save('entities/player/step_wood', add(add(make(0.2), ring(0.2, 118, [[1, 1, 0.045], [2.3, 0.4, 0.025]])), hit(0.06, 900, 1.5, 0.01), 0, 0.8), 0.95)
+save('entities/player/step_grass', filter(make(0.18, (t) => noise() * Math.sin(Math.PI * Math.min(1, t / 0.18)) ** 2 * (0.5 + 0.5 * R())), 'band', 1500, 0.6), 0.7)
 
 // Things
-save('sounds/take', add(add(make(0.6), hit(0.1, 900, 0.7, 0.03), 0, 0.5), ring(0.5, 660, [[1, 0.3, 0.16], [1.5, 0.22, 0.12]]), 0.05), 0.32)
-save('sounds/drop', add(add(make(0.5), hit(0.1, 700, 0.7, 0.03), 0, 0.5), ring(0.42, 392, [[1, 0.3, 0.13], [0.75, 0.22, 0.12]]), 0.05), 0.32)
+save('sounds/take', add(add(make(0.6), hit(0.1, 900, 0.7, 0.03), 0, 0.5), ring(0.5, 660, [[1, 0.3, 0.16], [1.5, 0.22, 0.12]]), 0.05), 0.7)
+save('sounds/drop', add(add(make(0.5), hit(0.1, 700, 0.7, 0.03), 0, 0.5), ring(0.42, 392, [[1, 0.3, 0.13], [0.75, 0.22, 0.12]]), 0.05), 0.7)
 {
   const a = filter(make(1.1, (t) => noise() * (t < 0.09 ? t / 0.09 : Math.exp(-(t - 0.09) / 0.22))), 'low', 620, 0.9)
   for (let i = 0; i < 16; i++) add(a, hit(0.03, 1800 + R() * 3000, 2, 0.004), R() * 0.7, 0.5 + R())
-  save('entities/street_lamp/light', a, 0.6)
+  save('entities/street_lamp/light', a, 0.95)
 }
 const creak = (seconds, from, to) => {
   let ph = 0
@@ -78,20 +78,20 @@ const creak = (seconds, from, to) => {
   return add(filter(buzz, 'band', 820, 5), filter(buzz, 'band', 1730, 7), 0, 0.6)
 }
 const clank = ring(0.7, 310, [[1, 1, 0.12], [2.76, 0.6, 0.09], [5.4, 0.35, 0.05], [8.9, 0.2, 0.03]])
-save('entities/iron_gate/open', add(add(add(make(2.3), clank, 0, 0.5), creak(1.3, 62, 105), 0.25, 3), clank, 1.6, 0.9), 0.55)
-save('entities/iron_gate/rattle', [0, 0.11, 0.19, 0.33].reduce((a, t, i) => add(a, clank, t, 0.9 - i * 0.18), make(0.9)), 0.4)
+save('entities/iron_gate/open', add(add(add(make(2.3), clank, 0, 0.5), creak(1.3, 62, 105), 0.25, 3), clank, 1.6, 0.9), 0.95)
+save('entities/iron_gate/rattle', [0, 0.11, 0.19, 0.33].reduce((a, t, i) => add(a, clank, t, 0.9 - i * 0.18), make(0.9)), 0.8)
 const knock = add(ring(0.3, 92, [[1, 1, 0.06], [2.1, 0.5, 0.03]]), hit(0.05, 700, 1, 0.008), 0, 0.8)
 {
   const a = make(2.2), far = filter(knock, 'low', 170, 0.9)
   for (const t of [0, 0.22, 0.44]) add(a, knock, t)
   for (const t of [1.2, 1.46, 1.72]) add(a, far, t, 0.8)
-  save('entities/cellar_door/knock', a, 0.6)
+  save('entities/cellar_door/knock', a, 0.95)
 }
-save('entities/cellar_door/thud', knock, 0.5)
-save('entities/cellar_door/unlock', add(add(add(make(1.9), clank, 0, 0.35), clank, 0.16, 0.5), add(creak(1.1, 48, 80), knock, 0.95, 0.5), 0.4, 2), 0.55)
-save('entities/chapel_yard/bell', ring(5, 220, [[0.5, 0.5, 1.9], [1, 0.8, 1.4], [1.19, 0.5, 1.1], [1.5, 0.3, 0.8], [2, 0.6, 0.7], [2.67, 0.25, 0.4], [3.01, 0.2, 0.3]]), 0.6)
+save('entities/cellar_door/thud', knock, 0.9)
+save('entities/cellar_door/unlock', add(add(add(make(1.9), clank, 0, 0.35), clank, 0.16, 0.5), add(creak(1.1, 48, 80), knock, 0.95, 0.5), 0.4, 2), 0.95)
+save('entities/chapel_yard/bell', ring(5, 220, [[0.5, 0.5, 1.9], [1, 0.8, 1.4], [1.19, 0.5, 1.1], [1.5, 0.3, 0.8], [2, 0.6, 0.7], [2.67, 0.25, 0.4], [3.01, 0.2, 0.3]]), 0.95)
 {
   const a = make(1.6)
   for (const [t, g] of [[0, 1], [0.13, 0.4], [0.27, 0.2], [0.42, 0.1], [0.8, 0.5], [0.93, 0.2]]) add(a, drop(620, 0.16), t, g)
-  save('entities/well/drip', a, 0.35)
+  save('entities/well/drip', a, 0.75)
 }

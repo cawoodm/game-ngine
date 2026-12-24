@@ -10,23 +10,22 @@ export class Audio {
   private readonly files = new Map<string, Promise<ArrayBuffer | null>>()
   private readonly buffers = new Map<string, AudioBuffer>()
   private readonly loops = new Map<string, Loop>()
-  private started = false
+  private touched = false
 
   constructor(private readonly content: Content, base: string, private off: boolean) {
     for (const [key, path] of Object.entries(content.sounds)) this.files.set(key, fetch(`${base}content/${path}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null))
-    // Browsers only allow sound after a press, and phones take it away again after a call or a switch of app.
-    for (const type of ['pointerup', 'keydown']) addEventListener(type, () => this.wake(), { capture: true })
+    // Browsers block sound until the first touch, click or key, and phones take it away again after a call or a
+    // switch of app. So nothing is opened before then, and every later press checks. Safari counts touchend and
+    // click as a press but not pointerup; Chrome counts them all.
+    for (const type of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(type, () => { this.touched = true; this.wake() }, { capture: true, passive: true })
     document.addEventListener('visibilitychange', () => { if (document.hidden) void this.ctx?.suspend(); else this.wake() })
   }
 
   get muted(): boolean { return this.off }
   set muted(v: boolean) { this.off = v; if (v) void this.ctx?.suspend(); else this.wake() }
 
-  /** Call from a press, once the game begins. */
-  start(): void { this.started = true; this.wake() }
-
   private wake(): void {
-    if (!this.started || this.off || document.hidden) return
+    if (!this.touched || this.off || document.hidden) return
     try {
       if (!this.ctx) this.open()
       if (this.ctx!.state !== 'running') void this.ctx!.resume().catch(() => {})
@@ -34,11 +33,20 @@ export class Audio {
   }
 
   private open(): void {
+    // Without this an iPhone's silent switch mutes the game. The game has its own sound button.
+    const session = (navigator as { audioSession?: { type: string } }).audioSession
+    if (session) session.type = 'playback'
     const ctx = (this.ctx = new AudioContext())
     this.master = ctx.createGain()
     this.master.gain.setValueAtTime(0, ctx.currentTime)
     this.master.gain.linearRampToValueAtTime(1, ctx.currentTime + 1.5)
-    this.master.connect(ctx.destination)
+    const limiter = ctx.createDynamicsCompressor() // lets the mix be loud without clipping when sounds pile up
+    limiter.threshold.value = -8; limiter.ratio.value = 12; limiter.attack.value = 0.002; limiter.release.value = 0.15
+    this.master.connect(limiter).connect(ctx.destination)
+    // Older iPhones only unlock once something is played during the press itself.
+    const silence = ctx.createBufferSource()
+    silence.buffer = ctx.createBuffer(1, 1, ctx.sampleRate)
+    silence.connect(ctx.destination); silence.start()
     for (const [key, file] of this.files) void file
       .then((data) => (data ? ctx.decodeAudioData(data) : Promise.reject(new Error('could not be loaded'))))
       .then((b) => { this.buffers.set(key, b) })

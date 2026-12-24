@@ -88,7 +88,6 @@ async function main(): Promise<void> {
 
   const save = store.read()
   const how = await ui.title(!!save)
-  audio.start()
   if (how === 'resume' && save) {
     try { session!.restore(save) } catch (e) { console.warn('Save does not fit this version; starting over', e); begin(); void session!.start() }
   } else { store.clear(); void session!.start() }

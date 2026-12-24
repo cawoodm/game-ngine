@@ -17,6 +17,9 @@ npm run build    # static site in dist/
 **Controls.** Flick to run, hold and drag to steer, tap a place to walk there, tap a person or thing
 to use it. On a keyboard: arrows or WASD, Space to use.
 
+**Publishing.** Every push to `main` runs the tests, builds, and publishes to GitHub Pages
+(`.github/workflows/pages.yml`). Set Settings > Pages > Source to "GitHub Actions" once.
+
 ## Where things are
 
 ```

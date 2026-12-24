@@ -14,10 +14,10 @@ Hob: {Don't stand there, you're in the smoke. Actually, stay in it. Keeps the fl
 - -> DONE
 
 = trade
-You hand over the comb. Hob holds it up to the sun for some time before he remembers you.
 ~ drop(Honey)
-Hob: That's summer, that is. Here. Mind the edge, and mind the hook on the end of the edge.
+You hand over the comb. Hob holds it up to the sun for some time before he remembers you.
 ~ take(Billhook)
+Hob: That's summer, that is. Here. Mind the edge, and mind the hook on the end of the edge.
 ~ objective = "{mill_known:Cut a way through the brambles and follow the brook|Find the oil mill in the wood}"
 -> DONE
 

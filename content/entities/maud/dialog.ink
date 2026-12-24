@@ -21,8 +21,8 @@ Maud: Up through the brambles, and mind what you find. Water doesn't stop by its
 
 = press
 Maud: Listen to that! I'd forgotten it knocks on the third paddle.
-She feeds the press as if it had never stopped. The first oil comes slowly, and it is the colour of the light in the leaves.
 ~ take(LampOil)
+She feeds the press as if it had never stopped. The first oil comes slowly, and it is the colour of the light in the leaves.
 Maud: {vey_free:So that's where he'd got to. A tall man in a green coat came by in the thaw, admiring my brook.|Poppies! In my water! And there was I, blaming the weather.}
 * { has(Silver) } [Pay her with Vey's silver]
     ~ drop(Silver)

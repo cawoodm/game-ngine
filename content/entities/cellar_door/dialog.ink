@@ -10,9 +10,9 @@ A heavy hatch, and a new lock on it. {pip_told: You knock. Far below, something 
 
 = unlock
 ~ play(self, "unlock")
+~ drop(CellarKey)
 The lock turns as if it had been waiting.
 ~ set_state(self, "open")
-~ drop(CellarKey)
 ~ wait(0.6)
 ~ show("osric")
 ~ osric_free = true

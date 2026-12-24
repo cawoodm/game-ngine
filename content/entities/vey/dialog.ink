@@ -20,8 +20,8 @@ Vey: You again. Still damp, I see.
 - Vey: ...
 Vey looks past you, at the lamps. You can watch the arithmetic happen.
 Vey: I am not a butcher. He is alive. He is merely downstairs, until the last shipment has gone.
-Vey: Take the key. Then nobody need raise their voice.
 ~ take(CellarKey)
+Vey: Take the key. Then nobody need raise their voice.
 ~ vey_confessed = true
 ~ objective = "Open the cellar behind the apothecary"
 -> DONE

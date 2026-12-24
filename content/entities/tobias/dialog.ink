@@ -8,8 +8,8 @@ Tobias: No trade since the lamp went. Folk won't walk to a door they can't see.
 - -> DONE
 
 = grateful
-Tobias: Look at that. I can see my own sign. Here, a promise is a promise.
 ~ take(Bread)
+Tobias: Look at that. I can see my own sign. Here, a promise is a promise.
 ~ tobias_paid = true
 Tobias: And listen. The oil's been bad for months. Osric swore somebody was cutting it. Said he'd kept a page from the ledger to prove it.
 * [Where is the page now?]

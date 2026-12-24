@@ -22,6 +22,7 @@ EXTERNAL travel(scene, title, text)  // a card, then on to another map; items an
 EXTERNAL state(id)
 EXTERNAL count_state(type, name)
 
+// Write take and drop straight before the line that tells of them: the item shows in that line's box.
 === function take(item)
 ~ inventory += item
 

@@ -8,8 +8,8 @@ Pip: {You're Osric's prentice. I know that lantern.|Still hungry. Still not talk
 - -> DONE
 
 = fed
-You hold out the loaf. It is gone before you have let go of it.
 ~ drop(Bread)
+You hold out the loaf. It is gone before you have let go of it.
 Pip: Three nights back. Osric had a man by the collar, right there by the apothecary's. Shouting about oil.
 Pip: Tall hat, long green coat. You know who wears that.
 * [Vey.]

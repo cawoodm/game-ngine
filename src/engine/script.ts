@@ -2,12 +2,16 @@
 import { Story } from 'inkjs'
 import type { EventName, Facing } from './content'
 
-export interface Line { speaker?: string; text: string }
+/** An item that came or went. */
+export interface Exchange { item: string; gained: boolean }
+export interface Line { speaker?: string; text: string; items?: Exchange[] }
 
 /** What scripts may ask of the game. Anything that returns a promise holds the script until done. */
 export interface Host {
   say(line: Line): Promise<void>
   choose(options: string[]): Promise<number>
+  /** Shows items that changed hands with no words to go with them. */
+  settle(): Promise<void>
   toast(text: string): void
   bark(id: string, text: string): void
   play(id: string, sound: string): void
@@ -87,6 +91,7 @@ export class Script {
         await this.flush()
         if (text) await this.host.say(parseLine(text))
       }
+      await this.host.settle()
       if (!s.currentChoices.length) return
       const pick = await this.host.choose(s.currentChoices.map((c) => c.text))
       s.ChooseChoiceIndex(pick)

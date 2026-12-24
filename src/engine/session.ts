@@ -1,7 +1,7 @@
 // One playthrough: world, script and player wired together. Needs no browser.
 import type { Content, EventName, Facing } from './content'
 import { Player } from './player'
-import { Script, type Host, type Line } from './script'
+import { Script, type Exchange, type Host, type Line } from './script'
 import { World, facingTo, type Entity, type SavedEntity, type TiledMap, type TiledTileset } from './world'
 
 export interface Interface {
@@ -28,6 +28,7 @@ export class Session implements Host {
   onward: Save | null = null
   private next = ''
   private carried: string[] = []
+  private exchanged: Exchange[] = [] // not shown to the player yet
   private timers: { left: number; done: () => void }[] = []
 
   constructor(readonly content: Content, readonly scene: string, map: TiledMap, tileset: TiledTileset, private readonly ui: Interface, private readonly saved: (s: Save) => void = () => {}) {
@@ -80,7 +81,19 @@ export class Session implements Host {
   }
 
   // What scripts can do
-  say(line: Line) { this.player.halt(); return this.ui.say(line) }
+  say(line: Line) {
+    this.player.halt()
+    const items = this.exchanged, heard = this.content.game.sounds
+    if (!items.length) return this.ui.say(line)
+    this.exchanged = []
+    const sound = items.some((e) => e.gained) ? heard?.taken : heard?.dropped
+    if (sound) this.ui.sound(sound)
+    return this.ui.say({ ...line, items })
+  }
+  async settle() {
+    if (this.finished) this.exchanged = [] // the ending is already on screen
+    else if (this.exchanged.length) await this.say({ text: '' })
+  }
   choose(options: string[]) { this.player.halt(); return this.ui.choose(options) }
   toast(text: string) { this.ui.toast(text) }
   bark(id: string, text: string) { this.ui.bark(this.world.get(id), text) }
@@ -107,14 +120,10 @@ export class Session implements Host {
   finish(title: string, text: string) { this.finished = true; this.player.halt(); this.ui.finish(title, text) }
   travel(scene: string, title: string, text: string) { this.next = scene; this.finished = true; this.player.halt(); this.ui.finish(title, text, true) }
   inventoryChanged(items: string[]) {
-    for (const i of items) if (!this.carried.includes(i)) this.ui.toast(this.content.game.taken.replace('{item}', this.itemName(i)))
-    for (const i of this.carried) if (!items.includes(i)) this.ui.toast(this.content.game.dropped.replace('{item}', this.itemName(i)))
-    const heard = this.content.game.sounds, gained = items.some((i) => !this.carried.includes(i)), lost = this.carried.some((i) => !items.includes(i))
-    if (gained && heard?.taken) this.ui.sound(heard.taken)
-    else if (lost && heard?.dropped) this.ui.sound(heard.dropped)
+    for (const item of this.carried) if (!items.includes(item)) this.exchanged.push({ item, gained: false })
+    for (const item of items) if (!this.carried.includes(item)) this.exchanged.push({ item, gained: true })
     this.carried = items
     this.ui.inventory(items)
   }
   objectiveChanged(text: string) { this.ui.objective(text) }
-  private itemName(item: string) { return Object.values(this.content.entities).find((d) => d.item === item)?.name ?? item }
 }

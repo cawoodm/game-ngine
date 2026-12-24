@@ -8,11 +8,11 @@ const read = (f: string, scene = content.game.map) => JSON.parse(readFileSync(`c
 
 /** Plays the real game with a scripted reader: `prefer` picks choices by their text. */
 function play(prefer: string[] = [], scene = content.game.map) {
-  const sounds: string[] = [], log: string[] = [], toasts: string[] = []
+  const sounds: string[] = [], log: string[] = [], toasts: string[] = [], shown: string[] = []
   const seen = { items: [] as string[], objective: '', ending: '' }
   let last: Save | undefined
   const s = new Session(content, scene, read('map.tmj', scene), read('tiles.tsj', scene), {
-    say: async (l) => { log.push(l.speaker ? `${l.speaker}: ${l.text}` : l.text) },
+    say: async (l) => { log.push(l.speaker ? `${l.speaker}: ${l.text}` : l.text); for (const e of l.items ?? []) shown.push(`${e.gained ? '+' : '-'}${e.item} | ${l.text}`) },
     choose: async (o) => { const i = o.findIndex((t) => prefer.some((p) => t.includes(p))); return i < 0 ? 0 : i },
     sound: (key) => { sounds.push(key) },
     toast: (t) => { toasts.push(t) }, bark: (e, t) => { log.push(`(${e.id}) ${t}`) },
@@ -31,7 +31,7 @@ function play(prefer: string[] = [], scene = content.game.map) {
     const there = () => Math.abs(me.x - e.x) + Math.abs(me.y - e.y) <= e.w
     for (let tries = 0; tries === 0 || (!there() && tries < 3); tries++) { expect(s.player.goTo(e.x, e.y), `no way to ${id}`).toBe(true); await settle() }
   }
-  return { s, sounds, log, toasts, seen, settle, visit, save: () => last! }
+  return { s, sounds, log, toasts, shown, seen, settle, visit, save: () => last! }
 }
 const LAMPS = ['lamp_quay', 'lamp_bridge', 'lamp_inn', 'lamp_square', 'lamp_wall']
 
@@ -61,7 +61,7 @@ describe('the story', () => {
     expect(g.seen.items).toContain('Silver')
     await g.visit('brandt')
     expect(g.seen.ending).toBe('The lamps stay lit')
-    expect(g.toasts).toContain('Given up: Purse of silver')
+    expect(g.shown.some((t) => t.startsWith('-Silver'))).toBe(true)
   })
   test('finding the page before asking Pip does not strand the player', async () => {
     const g = play(['Hand over'])
@@ -97,7 +97,7 @@ describe('rules', () => {
     const b = play()
     b.s.restore(JSON.parse(JSON.stringify(a.save())))
     expect(b.seen.items).toEqual(['Bread'])
-    expect(b.toasts).toEqual([])
+    expect(b.toasts).toEqual([]); expect(b.shown).toEqual([])
     expect(b.s.world.get('lamp_inn').state).toBe('lit')
     expect(b.s.player.self.x).toBe(a.s.player.self.x)
     await b.visit('pip')
@@ -147,6 +147,24 @@ test('the player walks at the speed the game asks for', async () => {
   const g = play()
   await g.s.start(); await g.settle()
   expect(g.s.player.self.speed).toBe(content.game.walkSpeed)
+})
+
+test('items that change hands show in the dialog, with the words that go with them', async () => {
+  const g = play([], 'bright-wood')
+  await g.s.start(); await g.settle()
+  for (const id of ['maud', 'hob', 'stump', 'hives', 'hob']) await g.visit(id)
+  expect(g.shown.map((t) => t.split(' | ')[0])).toEqual(['+Moss', '-Moss', '+Honey', '-Honey', '+Billhook'])
+  expect(g.shown[0]).toContain('It comes away cool')
+  expect(g.shown[3]).toContain('You hand over the comb')
+  expect(g.shown[4]).toContain("That's summer")
+  const ward = play()
+  await toCellar(ward)
+  for (const [item, words] of [['+Bread', 'a promise is a promise'], ['-Bread', 'You hold out the loaf'], ['+LedgerPage', 'A page torn'], ['+CellarKey', 'Take the key'], ['-CellarKey', 'The lock turns']]) {
+    expect(ward.shown.find((t) => t.startsWith(item!))).toContain(words)
+  }
+  // With no words to go with it, an item gets a box of its own.
+  g.s.inventoryChanged(['Billhook', 'Bread']); await g.s.settle()
+  expect(g.shown.at(-1)).toBe('+Bread | ')
 })
 
 describe('the wood', () => {

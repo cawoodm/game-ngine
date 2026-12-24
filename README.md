@@ -114,7 +114,8 @@ LIST bread_item = Bread
 { "name": "Loaf of bread", "item": "Bread", "description": "Still warm." }
 ```
 
-Scripts use `take(Bread)`, `drop(Bread)` and `has(Bread)`. The satchel simply shows the Ink variable
+Scripts use `take(Bread)`, `drop(Bread)` and `has(Bread)`. Put `take` or `drop` straight before a line and that line's box
+shows the item; with no line to go with, the item gets a box of its own. The satchel simply shows the Ink variable
 `inventory`; the line at the top of the screen shows `objective`.
 
 ### entity.json

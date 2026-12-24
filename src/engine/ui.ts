@@ -1,6 +1,6 @@
 // Everything drawn with HTML on top of the world.
 import { CHANNELS, PACE, type Channel, type Content, type Settings } from './content'
-import type { Line } from './script'
+import type { Exchange, Line } from './script'
 import type { Interface } from './session'
 import type { Entity } from './world'
 
@@ -85,6 +85,8 @@ export class Ui implements Interface {
     const shown = el('span', '', still ? line.text : ''), rest = el('span', 'unsaid', still ? '' : line.text)
     const next = el('button', 'next'); next.type = 'button'; next.setAttribute('aria-label', 'Continue')
     words.append(shown, rest)
+    words.hidden = !line.text
+    for (const e of line.items ?? []) this.box.append(this.exchange(e))
     this.box.append(next)
     next.focus({ preventScroll: true })
     let n = shown.textContent!.length
@@ -119,6 +121,18 @@ export class Ui implements Interface {
       })
       ;(list.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true })
     })
+  }
+
+  private exchange({ item, gained }: Exchange): HTMLElement {
+    const { def, picture } = this.item(item), card = el('div', gained ? 'exchange' : 'exchange lost'), text = el('span')
+    if (picture) card.append(picture)
+    text.append(el('small', '', gained ? this.content.game.taken : this.content.game.dropped), el('strong', '', def?.name ?? item))
+    card.append(text)
+    return card
+  }
+  private item(item: string) {
+    const def = Object.values(this.content.entities).find((d) => d.item === item)
+    return { def, picture: def ? this.hooks.icon(def.id) : null }
   }
 
   private speaker(line: Line) {
@@ -226,9 +240,8 @@ export class Ui implements Interface {
     const { page, open } = this.dialog(this.content.game.satchel, this.satchel, byKeyboard)
     if (!this.items.length) page.append(el('p', '', this.content.game.satchelEmpty))
     for (const item of this.items) {
-      const def = Object.values(this.content.entities).find((d) => d.item === item)
+      const { def, picture } = this.item(item)
       const b = el('button', 'item'), text = el('span'); b.type = 'button'
-      const picture = def ? this.hooks.icon(def.id) : null
       if (picture) b.append(picture)
       text.append(el('strong', '', def?.name ?? item), el('span', '', def?.description ?? ''))
       b.append(text)

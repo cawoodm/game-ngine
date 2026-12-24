@@ -11,8 +11,9 @@
   "help": "Swipe to walk, hold to steer. Tap a person or thing to use it.",
   "map": "gallow-ward",
   "player": "player",
+  "walkSpeed": 3,
   "ambient": { "color": "#5f78b8", "intensity": 0.27 },
   "close": "Close",
-  "settings": { "title": "Settings", "sound": "Sound", "music": "Music", "ambient": "Ambient", "effects": "Effects" },
+  "settings": { "title": "Settings", "sound": "Sound", "movement": "Movement", "walkSpeed": "Walking", "music": "Music", "ambient": "Ambient", "effects": "Effects" },
   "sounds": { "music": { "file": "music", "volume": 1 }, "ambient": { "file": "rain", "volume": 0.55 }, "taken": "take", "dropped": "drop" }
 }

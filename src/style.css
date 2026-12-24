@@ -14,10 +14,15 @@ button:hover { border-color: var(--flame) }
 button:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px }
 button.quiet { background: none; border-color: transparent; color: #aaa391 }
 
-.goal { position: absolute; top: 14px; left: 16px; max-width: min(52vw, 420px); font-style: italic; line-height: 1.25; text-shadow: 0 0 6px #000, 0 1px 3px #000, 0 0 14px #000 }
-.satchel { position: absolute; top: 10px; right: 12px; background: #171a24d9 }
+.goal { position: absolute; top: 14px; left: 16px; max-width: min(60vw, 420px); font-style: italic; line-height: 1.25; text-shadow: 0 0 6px #000, 0 1px 3px #000, 0 0 14px #000 }
+/* Small and faint until wanted; the space around each is part of the button. */
+.icon { position: absolute; top: max(6px, env(safe-area-inset-top)); width: 44px; min-height: 44px; height: 44px; padding: 11px; background: none; border: 0; opacity: .5; transition: opacity .2s }
+.icon:hover, .icon:focus-visible { opacity: 1 }
+.icon svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000) }
+.satchel { right: 50px }
+.count { position: absolute; right: 4px; bottom: 3px; font-size: 14px; line-height: 1; text-shadow: 0 0 3px #000, 0 0 3px #000 }
 /* Above the title and the ending, where silence may be wanted most. */
-.settings { position: absolute; z-index: 1; top: 66px; right: 12px; min-height: 44px; padding: 4px 12px; font-size: 17px; background: none; border-color: transparent; color: #c3bba6; text-shadow: 0 0 6px #000, 0 1px 3px #000 }
+.settings { z-index: 1; right: 6px }
 .toasts { position: absolute; top: 78px; left: 0; right: 0; display: grid; justify-items: center; gap: 6px }
 .toasts p { background: #0b0d14e0; color: var(--flame); padding: 4px 16px; border-radius: 3px; animation: rise .25s ease-out }
 .bark { position: absolute; top: 0; left: 0; max-width: 220px; width: max-content; background: var(--bone); color: #1b1712; padding: 2px 10px 3px; border-radius: 3px; font-size: 17px; line-height: 1.25 }
@@ -53,14 +58,14 @@ dialog::backdrop { background: #05060a99 }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line) }
 .tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; margin-bottom: -1px; color: #aaa391 }
 .tab[aria-selected=true] { color: var(--flame); border-color: var(--flame) }
-.volume { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 2.8em; align-items: center; gap: 12px; min-height: 52px }
-.volume output { text-align: right; color: #c3bba6 }
-.volume input { appearance: none; -webkit-appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: pointer; touch-action: none }
-.volume input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--flame) var(--at), var(--line) var(--at)) }
-.volume input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--flame) var(--at), var(--line) var(--at)) }
-.volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--bone) }
-.volume input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--bone) }
-.volume input:focus-visible { outline: 2px solid var(--flame); outline-offset: -8px; border-radius: 6px }
+.slider { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 2.8em; align-items: center; gap: 12px; min-height: 52px }
+.slider output { text-align: right; color: #c3bba6 }
+.slider input { appearance: none; -webkit-appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: pointer; touch-action: none }
+.slider input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--flame) var(--at), var(--line) var(--at)) }
+.slider input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--flame) var(--at), var(--line) var(--at)) }
+.slider input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border: 0; border-radius: 50%; background: var(--bone) }
+.slider input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--bone) }
+.slider input:focus-visible { outline: 2px solid var(--flame); outline-offset: -8px; border-radius: 6px }
 #loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; font-style: italic }
 @keyframes rise { from { opacity: 0; translate: 0 8px } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

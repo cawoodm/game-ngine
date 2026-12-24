@@ -482,61 +482,6 @@
      "visible": true
     },
     {
-     "id": 37,
-     "name": "glow_inn_1",
-     "type": "window_glow",
-     "x": 128,
-     "y": 576,
-     "width": 32,
-     "height": 32,
-     "rotation": 0,
-     "visible": true
-    },
-    {
-     "id": 38,
-     "name": "glow_inn_2",
-     "type": "window_glow",
-     "x": 192,
-     "y": 576,
-     "width": 32,
-     "height": 32,
-     "rotation": 0,
-     "visible": true
-    },
-    {
-     "id": 39,
-     "name": "glow_chapel_1",
-     "type": "window_glow",
-     "x": 800,
-     "y": 160,
-     "width": 32,
-     "height": 32,
-     "rotation": 0,
-     "visible": true
-    },
-    {
-     "id": 40,
-     "name": "glow_chapel_2",
-     "type": "window_glow",
-     "x": 992,
-     "y": 160,
-     "width": 32,
-     "height": 32,
-     "rotation": 0,
-     "visible": true
-    },
-    {
-     "id": 41,
-     "name": "glow_vey",
-     "type": "window_glow",
-     "x": 1120,
-     "y": 608,
-     "width": 32,
-     "height": 32,
-     "rotation": 0,
-     "visible": true
-    },
-    {
      "id": 42,
      "name": "",
      "type": "chapel_yard",

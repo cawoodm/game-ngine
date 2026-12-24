@@ -14,6 +14,46 @@
  "tilecount": 88,
  "tiles": [
   {
+   "id": 0,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
    "id": 4,
    "properties": [
     {
@@ -68,6 +108,46 @@
     },
     {
      "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "properties": [
+    {
+     "name": "vary",
      "type": "bool",
      "value": true
     }
@@ -134,6 +214,46 @@
    ]
   },
   {
+   "id": 16,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
    "id": 20,
    "properties": [
     {
@@ -188,6 +308,46 @@
     },
     {
      "name": "solid",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "properties": [
+    {
+     "name": "vary",
+     "type": "bool",
+     "value": true
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "properties": [
+    {
+     "name": "vary",
      "type": "bool",
      "value": true
     }
@@ -638,6 +798,16 @@
      "name": "step",
      "type": "string",
      "value": "wood"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "properties": [
+    {
+     "name": "entity",
+     "type": "string",
+     "value": "window_glow"
     }
    ]
   },

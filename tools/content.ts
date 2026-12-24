@@ -55,6 +55,9 @@ export function loadContent(root: string): Content {
       ids.set(id, type)
     }
   }
+  for (const { source } of map.tilesets) for (const t of json(join(root, 'maps', game.map, source)).tiles ?? []) for (const p of t.properties ?? []) {
+    if (p.name === 'entity' && !entities[p.value]) problems.push(`${source} tile ${t.id}: no entity folder called "${p.value}"`)
+  }
   if (!ids.has(game.player)) problems.push(`map: the player entity "${game.player}" is not placed`)
 
   // Typos that Ink itself cannot see: unknown events, entity ids and item names.

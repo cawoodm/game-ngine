@@ -50,8 +50,13 @@ export class World {
     this.walls = new Uint8Array(map.width * map.height)
     const solid = new Set((tileset.tiles ?? []).filter((t) => t.properties?.some((p) => p.name === 'solid' && p.value === true)).map((t) => t.id + firstgid))
     const steps = new Map((tileset.tiles ?? []).flatMap((t) => t.properties?.filter((p) => p.name === 'step').map((p) => [t.id + firstgid, String(p.value)] as const) ?? []))
+    const stands = new Map((tileset.tiles ?? []).flatMap((t) => t.properties?.filter((p) => p.name === 'entity').map((p) => [t.id + firstgid, String(p.value)] as const) ?? []))
     for (const layer of map.layers) {
-      layer.data?.forEach((gid, i) => { if (solid.has(gid & GID)) this.walls[i] = 1; const step = steps.get(gid & GID); if (step) this.ground.set(i, step) })
+      layer.data?.forEach((gid, i) => { if (solid.has(gid & GID)) this.walls[i] = 1; const step = steps.get(gid & GID); if (step) this.ground.set(i, step)
+        // A tile can stand for an entity, so that every lit window drawn on the map gives light.
+        const type = stands.get(gid & GID), x = i % map.width, y = Math.floor(i / map.width)
+        if (type) this.place({ id: 0, name: `${type}@${x},${y}`, type, x: x * map.tilewidth, y: y * map.tileheight }, map)
+      })
       for (const o of layer.objects ?? []) this.place(o, map)
     }
   }

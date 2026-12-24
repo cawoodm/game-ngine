@@ -2,7 +2,7 @@ import '@fontsource/im-fell-english/latin-400.css'
 import './style.css'
 import content from 'virtual:content'
 import { Audio } from './engine/audio'
-import { CHANNELS, DEFAULT_VOLUME, type Volumes } from './engine/content'
+import { CHANNELS, DEFAULT_VOLUME, PACE, type Settings, type Volumes } from './engine/content'
 import { bindInput } from './engine/input'
 import { Renderer } from './engine/render'
 import { Session, type Save } from './engine/session'
@@ -20,24 +20,28 @@ const store = {
   clear() { try { localStorage.removeItem(KEY) } catch { /* nothing to clear */ } },
 }
 
-const VOLUME = 'volume'
-const volume = { // kept apart from the save, so that starting again keeps it
-  read(): Volumes {
-    const v = Object.fromEntries(CHANNELS.map((c) => [c, DEFAULT_VOLUME])) as Volumes
+const SETTINGS = 'settings'
+const settings = { // kept apart from the save, so that starting again keeps them
+  read(): Settings {
+    const s: Settings = { volumes: Object.fromEntries(CHANNELS.map((c) => [c, DEFAULT_VOLUME])) as Volumes, pace: PACE.normal }
+    const within = (v: unknown, min: number, max: number, or: number) => (typeof v === 'number' ? Math.min(max, Math.max(min, v)) : or)
     try {
-      const kept = JSON.parse(localStorage.getItem(VOLUME) ?? 'null') as Partial<Volumes> | null
-      for (const c of CHANNELS) if (typeof kept?.[c] === 'number') v[c] = Math.min(100, Math.max(0, kept[c]))
+      const kept = JSON.parse(localStorage.getItem(SETTINGS) ?? 'null') as Partial<Settings> | null
+      // Volumes once had a place of their own.
+      const volumes = kept?.volumes ?? (JSON.parse(localStorage.getItem('volume') ?? 'null') as Partial<Volumes> | null)
+      for (const c of CHANNELS) s.volumes[c] = within(volumes?.[c], 0, 100, DEFAULT_VOLUME)
+      s.pace = within(kept?.pace, PACE.min, PACE.max, PACE.normal)
     } catch { /* unreadable: use the defaults */ }
-    return v
+    return s
   },
-  write: (v: Volumes) => { try { localStorage.setItem(VOLUME, JSON.stringify(v)) } catch { /* private mode */ } },
+  write: (s: Settings) => { try { localStorage.setItem(SETTINGS, JSON.stringify(s)) } catch { /* private mode */ } },
 }
 
 async function main(): Promise<void> {
   document.title = content.game.title
-  const volumes = volume.read()
-  const audio = new Audio(content, base, volumes)
-  const ui = new Ui($('ui'), content, volumes)
+  const chosen = settings.read()
+  const audio = new Audio(content, base, chosen.volumes)
+  const ui = new Ui($('ui'), content, chosen)
   addEventListener('unhandledrejection', (e) => { console.error(e.reason) })
   const file = async <T,>(name: string): Promise<T> => {
     const r = await fetch(`${base}content/maps/${content.game.map}/${name}`)
@@ -49,7 +53,8 @@ async function main(): Promise<void> {
   const tileset = await file<TiledTileset>(map.tilesets[0]!.source)
 
   let session: Session
-  const begin = () => { session = new Session(content, map, tileset, ui, (s) => store.write(s)); renderer.show(session.world) }
+  const begin = () => { session = new Session(content, map, tileset, ui, (s) => store.write(s)); renderer.show(session.world); walkAtPace() }
+  const walkAtPace = () => { session.player.self.speed = (content.game.walkSpeed * chosen.pace) / 100 }
   const crop = (id: string, sx: number, sy: number, w: number, h: number) => {
     const sheet = renderer.sheets.get(id)
     if (!sheet) return null
@@ -64,7 +69,8 @@ async function main(): Promise<void> {
     above: (e) => renderer.above(e),
     useItem: (item) => session.useItem(item),
     sound: (key, at) => audio.play(key, at, session.player.self),
-    volume: (channel, v) => { audio.setVolume(channel, v); volume.write(volumes) },
+    volume: (channel, v) => { audio.setVolume(channel, v); settings.write(chosen) },
+    pace: () => { walkAtPace(); settings.write(chosen) },
     restart: () => { store.clear(); location.reload() },
   }
 
@@ -106,6 +112,7 @@ async function main(): Promise<void> {
     halt: () => session.player.halt(),
     use: () => { if (free() && session.player.idle) session.player.interactAhead() },
     tap: (x, y) => {
+      if (session.script.busy) { ui.pressOutside(); return }
       if (!free()) return
       const e = renderer.pick(x, y), t = e && e !== session.player.self && session.script.handles(e.def.id, 'on_interact') ? e : renderer.toTile(x, y)
       session.player.goTo(t.x, t.y)

@@ -15,7 +15,7 @@ npm run build    # static site in dist/
 ```
 
 **Controls.** Flick to run, hold and drag to steer, tap a place to walk there, tap a person or thing
-to use it. On a keyboard: arrows or WASD, Space to use. Volumes are under Settings.
+to use it. On a keyboard: arrows or WASD, Space to use. Volumes and walking speed are under the cog.
 
 **Publishing.** Every push to `main` runs the tests, builds, and publishes to GitHub Pages
 (`.github/workflows/pages.yml`). Set Settings > Pages > Source to "GitHub Actions" once.
@@ -126,7 +126,7 @@ Scripts use `take(Bread)`, `drop(Bread)` and `has(Bread)`. The satchel simply sh
 | `light` | `color`, `radius` in tiles, `intensity`, `flicker`, `offset`, `shadows` |
 | `states`, `state` | named overrides of `frames`, `solid`, `castsShadow`, `light`; and the first one |
 | `sound`, `steps` | looping sound; footsteps |
-| `near`, `fps` | reach of `on_near`; animation speed |
+| `near`, `fps` | reach of `on_near`; animation speed, except for walking |
 
 Whoever carries a light should not cast shadows, or they stand in their own dark.
 
@@ -135,6 +135,13 @@ Whoever carries a light should not cast shadows, or they stand in their own dark
 Open `content/maps/gallow-ward/map.tmj` in Tiled. Keep the tile layer format as **CSV**, the map
 finite, and the tileset beside the map. Tiles with the property `solid` block movement; tiles with
 `castsShadow` block light.
+
+Two more tile properties save work:
+
+- `entity`: wherever the tile is drawn, that entity stands. Every lit window is a `window_glow`, so painting one
+  adds its light.
+- `vary`: marks a rectangle of tiles that repeats without a seam. A shader bends and tints it with Perlin noise, so
+  that the pattern does not show. The cobbles use it; the amounts are in `src/engine/ground.ts`.
 
 The built site carries the map as `.json`, because many hosts refuse Tiled's own file extensions.
 

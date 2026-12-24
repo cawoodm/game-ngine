@@ -135,3 +135,16 @@ describe('rules', () => {
     expect(me.x).toBe(23)
   })
 })
+
+test('every lit window on the map gives light', () => {
+  const { s } = play(), map = read('map.tmj'), LIT = 70 + map.tilesets[0].firstgid
+  const lit: string[] = map.layers.flatMap((l: { data?: number[] }) => (l.data ?? []).flatMap((gid, i) => (gid === LIT ? [`window_glow@${i % map.width},${Math.floor(i / map.width)}`] : [])))
+  expect(lit.length).toBeGreaterThan(0)
+  for (const id of lit) expect(s.world.get(id).def.light).toBeDefined()
+})
+
+test('the player walks at the speed the game asks for', async () => {
+  const g = play()
+  await g.s.start(); await g.settle()
+  expect(g.s.player.self.speed).toBe(content.game.walkSpeed)
+})

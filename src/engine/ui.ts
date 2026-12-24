@@ -1,5 +1,5 @@
 // Everything drawn with HTML on top of the world.
-import { CHANNELS, type Channel, type Content, type Volumes } from './content'
+import { CHANNELS, PACE, type Channel, type Content, type Settings } from './content'
 import type { Line } from './script'
 import type { Interface } from './session'
 import type { Entity } from './world'
@@ -12,6 +12,7 @@ export interface UiHooks {
   restart(): void
   sound(key: string, at?: Entity): void
   volume(channel: Channel, volume: number): void
+  pace(percent: number): void
 }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const n = document.createElement(tag)
@@ -19,27 +20,43 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
   if (text) n.textContent = text
   return n
 }
+/** Simple line drawings on a 24 by 24 grid. */
+const icon = (path: string) => {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path')
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true')
+  p.setAttribute('d', path); svg.append(p)
+  return svg
+}
+const COG = (() => {
+  const teeth = 8, at = (r: number, a: number) => `${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`
+  const rim = Array.from({ length: teeth }, (_, i) => { const a = (i / teeth) * Math.PI * 2; return [at(7, a - 0.27), at(9.6, a - 0.17), at(9.6, a + 0.17), at(7, a + 0.27)].join('L') })
+  return `M${rim.join('L')}ZM15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0Z`
+})()
+const SATCHEL = 'M8 8V6.5a4 4 0 0 1 8 0V8M4.5 8h15l1 11.5h-17ZM4.5 8c0 4 3 6 7.5 6s7.5-2 7.5-6M12 12.5v3'
+
 const inside = (n: HTMLElement, e: MouseEvent) => { const r = n.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom }
 
 export class Ui implements Interface {
   hooks!: UiHooks
   private readonly goal = el('p', 'goal')
-  private readonly satchel = el('button', 'satchel')
-  private readonly settings = el('button', 'settings')
+  private readonly satchel = el('button', 'icon satchel')
+  private readonly count = el('span', 'count')
+  private readonly settings = el('button', 'icon settings')
   private readonly toasts = el('div', 'toasts')
   private readonly barks = new Map<HTMLElement, Entity>()
   private readonly box = el('section', 'box modal')
   private items: string[] = []
   private closeTimer = 0
 
-  constructor(private readonly root: HTMLElement, private readonly content: Content, private readonly volumes: Volumes) {
+  constructor(private readonly root: HTMLElement, private readonly content: Content, private readonly chosen: Settings) {
     this.toasts.setAttribute('role', 'status')
     this.box.hidden = true
     this.goal.hidden = true
-    this.satchel.type = 'button'
-    this.satchel.onclick = () => this.openSatchel()
-    this.settings.type = 'button'
-    this.settings.textContent = content.game.settings.title
+    this.satchel.type = this.settings.type = 'button'
+    this.satchel.append(icon(SATCHEL), this.count)
+    this.satchel.onclick = (e) => this.openSatchel(e.detail === 0)
+    this.settings.append(icon(COG))
+    this.settings.setAttribute('aria-label', content.game.settings.title)
     this.settings.onclick = (e) => this.openSettings(e.detail === 0)
     root.append(this.goal, this.satchel, this.settings, this.toasts, this.box)
     this.inventory([])
@@ -80,6 +97,9 @@ export class Ui implements Interface {
     })
   }
 
+  /** A press outside the words counts as a press on them. A question waits for its answer. */
+  pressOutside(): void { this.box.onclick?.(new PointerEvent('click')) }
+
   choose(options: string[]): Promise<number> {
     // Keep the last words in view while the player decides.
     clearTimeout(this.closeTimer)
@@ -112,14 +132,35 @@ export class Ui implements Interface {
   /** Closing waits a moment, so a run of lines does not flicker. */
   private close(): void { clearTimeout(this.closeTimer); this.box.onclick = null; this.closeTimer = window.setTimeout(() => { this.box.hidden = true; this.box.replaceChildren() }, 60) }
 
+  /** A window over the game. Closes with its button, with Escape, or with a press anywhere outside it. */
+  private dialog(title: string, opener: HTMLElement, byKeyboard: boolean): { page: HTMLDialogElement; open(): void } {
+    const page = el('dialog', 'bag modal'), h = el('h2', '', title)
+    h.id = 'dialog-title'
+    page.setAttribute('aria-labelledby', h.id)
+    page.append(h)
+    let outside = false // where the press began, so that dragging a slider past the edge does not count
+    page.onpointerdown = (e) => { outside = e.target === page && !inside(page, e) }
+    page.onclick = (e) => { if (outside && e.target === page && !inside(page, e)) page.close() }
+    page.onclose = () => {
+      page.remove()
+      // Back to whatever was waiting; after a tap let go, so that Space goes back to using things.
+      const under = this.root.querySelector<HTMLElement>('.modal:not([hidden]) button')
+      if (under) under.focus({ preventScroll: true }); else if (byKeyboard) opener.focus({ preventScroll: true }); else opener.blur()
+    }
+    const open = () => {
+      const x = el('button', 'quiet', this.content.game.close); x.type = 'button'; x.onclick = () => page.close()
+      page.append(x)
+      this.root.append(page)
+      page.showModal()
+    }
+    return { page, open }
+  }
   private openSettings(byKeyboard: boolean): void {
-    const words = this.content.game.settings, page = el('dialog', 'bag modal'), tabs = el('div', 'tabs'), title = el('h2', '', words.title)
-    title.id = 'settings-title'
-    page.setAttribute('aria-labelledby', title.id)
+    const words = this.content.game.settings, tabs = el('div', 'tabs'), { page, open } = this.dialog(words.title, this.settings, byKeyboard)
     tabs.setAttribute('role', 'tablist')
-    page.append(title, tabs)
+    page.append(tabs)
     // One entry per tab.
-    const panels = [{ name: words.sound, panel: this.soundPanel() }].map(({ name, panel }, i) => {
+    const panels = [{ name: words.sound, panel: this.soundPanel() }, { name: words.movement, panel: this.movementPanel() }].map(({ name, panel }, i) => {
       const tab = el('button', 'tab', name); tab.type = 'button'; tab.id = `tab-${i}`
       tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', `panel-${i}`)
       panel.id = `panel-${i}`; panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tab.id)
@@ -129,31 +170,28 @@ export class Ui implements Interface {
     })
     const select = (n: number) => panels.forEach(({ tab, panel }, i) => { tab.setAttribute('aria-selected', String(i === n)); panel.hidden = i !== n })
     select(0)
-    const x = el('button', 'quiet', this.content.game.close); x.type = 'button'; x.onclick = () => page.close()
-    page.append(x)
-    page.onclick = (e) => { if (e.target === page && !inside(page, e)) page.close() }
-    page.onclose = () => {
-      page.remove()
-      // Back to whatever was waiting; after a tap let go, so that Space goes back to using things.
-      const under = this.root.querySelector<HTMLElement>('.modal:not([hidden]) button')
-      if (under) under.focus({ preventScroll: true }); else if (byKeyboard) this.settings.focus({ preventScroll: true }); else this.settings.blur()
-    }
-    this.root.append(page)
-    page.showModal()
+    open()
+  }
+  private slider(name: string, range: { min: number; max: number; step: number }, value: number, set: (v: number) => void, done?: () => void): HTMLElement {
+    const row = el('label', 'slider'), slide = el('input'), shown = el('output')
+    slide.type = 'range'; slide.min = String(range.min); slide.max = String(range.max); slide.step = String(range.step); slide.value = String(value)
+    const show = () => { shown.textContent = `${slide.value}%`; slide.style.setProperty('--at', `${((Number(slide.value) - range.min) / (range.max - range.min)) * 100}%`) }
+    show()
+    slide.oninput = () => { show(); set(Number(slide.value)) }
+    if (done) slide.onchange = done
+    row.append(el('span', '', name), slide, shown)
+    return row
   }
   private soundPanel(): HTMLElement {
-    const panel = el('div', 'volumes')
-    for (const c of CHANNELS) {
-      const row = el('label', 'volume'), slide = el('input'), shown = el('output')
-      slide.type = 'range'; slide.min = '0'; slide.max = '100'; slide.step = '5'; slide.value = String(this.volumes[c])
-      const show = () => { shown.textContent = `${slide.value}%`; slide.style.setProperty('--at', `${slide.value}%`) }
-      show()
-      slide.oninput = () => { show(); this.volumes[c] = Number(slide.value); this.hooks.volume(c, this.volumes[c]) }
-      // The others are heard as they change; an effect has to happen first.
-      if (c === 'effects') slide.onchange = () => { const s = this.content.game.sounds?.taken; if (s) this.hooks.sound(s) }
-      row.append(el('span', '', this.content.game.settings[c]), slide, shown)
-      panel.append(row)
-    }
+    const panel = el('div'), { settings, sounds } = this.content.game
+    // Music and ambient are heard as they change; an effect has to happen first.
+    const sample = () => { if (sounds?.taken) this.hooks.sound(sounds.taken) }
+    for (const c of CHANNELS) panel.append(this.slider(settings[c], { min: 0, max: 100, step: 5 }, this.chosen.volumes[c], (v) => { this.chosen.volumes[c] = v; this.hooks.volume(c, v) }, c === 'effects' ? sample : undefined))
+    return panel
+  }
+  private movementPanel(): HTMLElement {
+    const panel = el('div')
+    panel.append(this.slider(this.content.game.settings.walkSpeed, PACE, this.chosen.pace, (v) => { this.chosen.pace = v; this.hooks.pace(v) }))
     return panel
   }
   sound(key: string, at?: Entity): void { this.hooks.sound(key, at) }
@@ -178,28 +216,24 @@ export class Ui implements Interface {
   objective(text: string): void { this.goal.textContent = text; this.goal.hidden = !text }
   inventory(items: string[]): void {
     this.items = items
-    this.satchel.textContent = items.length ? `${this.content.game.satchel} (${items.length})` : this.content.game.satchel
+    this.count.textContent = items.length ? String(items.length) : ''
+    this.satchel.setAttribute('aria-label', items.length ? `${this.content.game.satchel} (${items.length})` : this.content.game.satchel)
   }
-  private openSatchel(): void {
+  private openSatchel(byKeyboard: boolean): void {
     if (this.root.querySelector('.modal:not([hidden])')) return
-    const page = el('section', 'bag modal'), close = () => { page.remove(); this.satchel.focus({ preventScroll: true }) }
-    page.append(el('h2', '', this.content.game.satchel))
+    const { page, open } = this.dialog(this.content.game.satchel, this.satchel, byKeyboard)
     if (!this.items.length) page.append(el('p', '', this.content.game.satchelEmpty))
     for (const item of this.items) {
       const def = Object.values(this.content.entities).find((d) => d.item === item)
       const b = el('button', 'item'), text = el('span'); b.type = 'button'
-      const icon = def ? this.hooks.icon(def.id) : null
-      if (icon) b.append(icon)
+      const picture = def ? this.hooks.icon(def.id) : null
+      if (picture) b.append(picture)
       text.append(el('strong', '', def?.name ?? item), el('span', '', def?.description ?? ''))
       b.append(text)
-      b.onclick = () => { page.remove(); this.hooks.useItem(item) }
+      b.onclick = () => { page.close(); this.hooks.useItem(item) }
       page.append(b)
     }
-    const x = el('button', 'quiet', this.content.game.close); x.type = 'button'; x.onclick = close
-    page.append(x)
-    page.onkeydown = (e) => { if (e.key === 'Escape') close() }
-    this.root.append(page)
-    ;(page.querySelector('button') as HTMLElement).focus({ preventScroll: true })
+    open()
   }
 
   finish(title: string, text: string): void {

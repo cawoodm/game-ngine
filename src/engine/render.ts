@@ -4,6 +4,7 @@ import { WebGPURenderer } from 'three/webgpu'
 import { Flatland, Light2D, Sprite2D, TileMap2D, TiledLoader, type SpriteFrame } from 'three-flatland'
 import { DefaultLightEffect, NormalMapProvider } from '@three-flatland/presets'
 import type { Content, EntityDef, Facing, LightDef } from './content'
+import { vary, type Block } from './ground'
 import { Rain } from './rain'
 import type { Entity, World } from './world'
 
@@ -77,6 +78,16 @@ export class Renderer {
       })
     }
     this.flat.add(this.tiles)
+    // After the map has joined the scene, which is when its materials get their lighting.
+    for (const t of data.tilesets) {
+      const ids = [...t.tiles].filter(([, tile]) => tile.properties?.vary === true).map(([id]) => id)
+      if (!ids.length || !t.texture) continue
+      const cols = ids.map((id) => id % t.columns), rows = ids.map((id) => Math.floor(id / t.columns)), x = Math.min(...cols), y = Math.min(...rows)
+      const block: Block = { x: x * t.tileWidth, y: y * t.tileHeight, w: (Math.max(...cols) - x + 1) * t.tileWidth, h: (Math.max(...rows) - y + 1) * t.tileHeight }
+      for (const layer of this.tiles.getLayers()) {
+        if (layer.data.data.some((gid) => ids.includes(gid - t.firstGid))) vary(layer.material, t.texture, { w: t.imageWidth, h: t.imageHeight }, block)
+      }
+    }
     this.flat.addPass(this.rain.pass)
   }
 
@@ -178,8 +189,12 @@ export class Renderer {
   }
 
   private frameIndex(e: Entity, frames: number[] | undefined, phase: number): number {
+    if (e.def.sprite!.walks) {
+      // One stride per tile, whatever the speed, so that feet and footsteps agree.
+      const walked = { down: e.py, up: -e.py, right: e.px, left: -e.px }[e.facing]
+      return ROW[e.facing] * 4 + (e.moving ? (((Math.floor(walked * 2) % 4) + 4) % 4) : 0)
+    }
     const t = Math.floor((this.time + phase) * (e.def.fps ?? 6))
-    if (e.def.sprite!.walks) return ROW[e.facing] * 4 + (e.moving ? t % 4 : 0)
     return frames?.[t % frames.length] ?? 0
   }
 

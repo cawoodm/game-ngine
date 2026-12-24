@@ -32,6 +32,7 @@ export class Session implements Host {
       if (steps) this.ui.sound(content.sounds[own] ? own : steps, e)
     }
     this.script = new Script(content.story, this)
+    this.world.get(content.game.player).speed = content.game.walkSpeed
     this.player = new Player(this.world, this.world.get(content.game.player), {
       busy: () => this.finished || this.script.busy,
       canInteract: (e) => this.script.handles(e.def.id, 'on_interact'),

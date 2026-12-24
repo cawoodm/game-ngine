@@ -14,7 +14,7 @@ export class Player {
   private target: Entity | null = null
   private readonly nearby = new Set<string>()
 
-  constructor(private readonly world: World, readonly self: Entity, private readonly hooks: PlayerHooks) { self.speed = 5 }
+  constructor(private readonly world: World, readonly self: Entity, private readonly hooks: PlayerHooks) {}
 
   /** Keep walking one way until stopped or blocked. */
   go(dir: Facing): void { this.route = []; this.target = null; this.heading = dir }

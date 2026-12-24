@@ -26,6 +26,9 @@ export type Channel = (typeof CHANNELS)[number]
 export type Volumes = Record<Channel, number>
 export const DEFAULT_VOLUME = 70
 
+export interface Settings { volumes: Volumes; /** Percent of the game's own walking speed. */ pace: number }
+export const PACE = { min: 60, max: 200, step: 10, normal: 100 }
+
 /** A looping sound. `file` is "folder/name" for an entity's own sound, or "name" for one in content/sounds. */
 export interface SoundDef {
   file: string
@@ -80,7 +83,9 @@ export interface GameDef {
   /** Light that is everywhere. */
   ambient: { color: string; intensity: number }
   close: string
-  settings: { title: string; sound: string } & Record<Channel, string>
+  /** Tiles per second. Players can adjust it. */
+  walkSpeed: number
+  settings: { title: string; sound: string; movement: string; walkSpeed: string } & Record<Channel, string>
   /** Heard everywhere: music and ambient loop. The others play when an item changes hands. */
   sounds?: { music?: SoundDef; ambient?: SoundDef; taken?: string; dropped?: string }
 }

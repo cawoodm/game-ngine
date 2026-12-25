@@ -17,9 +17,9 @@
    "id": 0,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -27,9 +27,9 @@
    "id": 1,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -37,9 +37,9 @@
    "id": 2,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -47,9 +47,9 @@
    "id": 3,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -117,9 +117,9 @@
    "id": 8,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -127,9 +127,9 @@
    "id": 9,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -137,9 +137,9 @@
    "id": 10,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -147,9 +147,9 @@
    "id": 11,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -217,9 +217,9 @@
    "id": 16,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -227,9 +227,9 @@
    "id": 17,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -237,9 +237,9 @@
    "id": 18,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -247,9 +247,9 @@
    "id": 19,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -317,9 +317,9 @@
    "id": 24,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -327,9 +327,9 @@
    "id": 25,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -337,9 +337,9 @@
    "id": 26,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },
@@ -347,9 +347,9 @@
    "id": 27,
    "properties": [
     {
-     "name": "vary",
-     "type": "bool",
-     "value": true
+     "name": "ground",
+     "type": "string",
+     "value": "cobble"
     }
    ]
   },

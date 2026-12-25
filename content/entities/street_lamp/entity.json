@@ -6,6 +6,6 @@
   "state": "unlit",
   "states": {
     "unlit": { "frames": [0], "castsShadow": true },
-    "lit": { "frames": [1, 2], "light": { "color": "#ffa850", "radius": 5, "intensity": 1.8, "flicker": 0.05, "offset": [0, 26] }, "sound": { "file": "street_lamp/burn", "radius": 5, "volume": 0.9 } }
+    "lit": { "frames": [1, 2], "light": { "color": "#ffa850", "radius": 5, "intensity": 1.8, "flicker": 0.42, "offset": [0, 26] }, "sound": { "file": "street_lamp/burn", "radius": 5, "volume": 0.9 } }
   }
 }

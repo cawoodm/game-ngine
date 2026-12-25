@@ -92,6 +92,9 @@ export interface GameDef {
 }
 
 /** maps/<folder>/scene.json: the light, the air and the sounds of one map. */
+/** `amount`, 0 to 1, is how far the ground fades where it fades most. */
+export interface GroundDef { color: string; amount: number }
+
 export interface SceneDef {
   id: string
   /** Light that is everywhere. */
@@ -99,6 +102,8 @@ export interface SceneDef {
   /** Daylight. `from` points at the sun, y up; things with `castsShadow` throw a short shadow away from it. */
   sun?: { color: string; intensity: number; from: [number, number] }
   weather?: 'rain' | 'sunshine'
+  /** What each kind of ground fades into, by the value of its tiles' `ground` property. */
+  ground?: Record<string, GroundDef>
   /** Loops heard everywhere. */
   sounds?: { music?: SoundDef; ambient?: SoundDef }
 }

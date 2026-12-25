@@ -1,4 +1,4 @@
 {
   "name": "Lit window",
-  "light": { "color": "#ff9a3c", "radius": 4.6, "intensity": 1.15, "flicker": 0.03, "offset": [0, -50] }
+  "light": { "color": "#ff9a3c", "radius": 4.6, "intensity": 1.15, "flicker": 0.15, "offset": [0, -50] }
 }

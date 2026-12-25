@@ -93,7 +93,7 @@ const layers = [tl('ground', ground), tl('walls', walls), tl('trim', trim), tl('
 const map = { type: 'map', version: '1.10', tiledversion: '1.11.2', orientation: 'orthogonal', renderorder: 'right-down', infinite: false, compressionlevel: -1,
   width: W, height: H, tilewidth: S, tileheight: S, nextlayerid: 9, nextobjectid: id, layers, tilesets: [{ firstgid: 1, source: 'tiles.tsj' }] }
 
-const prop = (o) => Object.entries(o).map(([name, value]) => ({ name, type: 'bool', value }))
+const prop = (o) => Object.entries(o).map(([name, value]) => ({ name, type: typeof value === 'string' ? 'string' : 'bool', value }))
 const tiles = []
 for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.roof + r * 8 + c, properties: prop({ castsShadow: true, solid: true }) })
 for (const b of [T.stoneTop, T.stoneBase, T.timberTop, T.timberBase]) for (let c = 0; c < 4; c++) tiles.push({ id: b + c, properties: prop({ solid: true }) })
@@ -103,7 +103,7 @@ const step = (value) => [{ name: 'step', type: 'string', value }]
 for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.earth + r * 8 + c, properties: step('grass') })
 tiles.push({ id: T.plank, properties: step('wood') })
 tiles.push({ id: T.windowLit, properties: [{ name: 'entity', type: 'string', value: 'window_glow' }] })
-for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.cobble + r * 8 + c, properties: prop({ vary: true }) })
+for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.cobble + r * 8 + c, properties: prop({ ground: 'cobble' }) })
 const tileset = { type: 'tileset', version: '1.10', tiledversion: '1.11.2', name: 'ward', image: 'tiles.png', imagewidth: 256, imageheight: 352, margin: 0, spacing: 0,
   tilewidth: S, tileheight: S, columns: 8, tilecount: 88, tiles: tiles.sort((a, b) => a.id - b.id) }
 writeFileSync(`${dir}/map.tmj`, JSON.stringify(map, null, 1).replace(/\[\s+([\d,\s]+?)\s+\]/g, (_, n) => `[${n.replace(/\s+/g, '')}]`))

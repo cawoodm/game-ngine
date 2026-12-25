@@ -1,39 +1,33 @@
-// Hides the repeat in a block of ground tiles: Perlin noise bends the stones out of shape, so that no
-// two patches match, and tints them. Works on tiles with the Tiled property `vary`.
-import type { Texture } from 'three'
-import { float, floor, mix, mod, mx_noise_vec3, positionWorld, step, texture, vec2, vec3, vec4 } from 'three/tsl'
+// Hides the repeat in a block of ground tiles: broad patches of Perlin noise fade it into one background colour.
+// Only the colour changes; the shape and size of what is drawn stay as they are. Works on tiles with the
+// Tiled property `ground`.
+import { Color } from 'three'
+import { float, floor, mix, mx_noise_float, positionWorld, smoothstep, step, vec2, vec3, vec4 } from 'three/tsl'
 import type { Node } from 'three/webgpu'
 import type { Sprite2DMaterial } from 'three-flatland'
+import type { GroundDef } from './content'
 
 /** A rectangle of tiles that repeats without a seam, in texels from the top left of the tileset. */
 export interface Block { x: number; y: number; w: number; h: number }
 
 type Base = { color: Node<'vec4'>; uv: Node<'vec2'> }
 
-/** Call before the material is first drawn. Colour and normal map bend together, so the light stays right. */
-export function vary(material: Sprite2DMaterial, tiles: Texture, size: { w: number; h: number }, block: Block): void {
+/** Call before the material is first drawn. */
+export function blend(material: Sprite2DMaterial, size: { w: number; h: number }, block: Block, { color, amount }: GroundDef): void {
   // three-flatland has no public hook ahead of its lighting; this is the method its own materials override.
   const own = material as unknown as { _buildBaseColor(): Base; _rebuildColorNode(): void }
-  const plain = own._buildBaseColor.bind(material)
+  const plain = own._buildBaseColor.bind(material), c = new Color(color)
   own._buildBaseColor = () => {
     const base = plain()
-    const atlas = vec2(size.w, size.h), corner = vec2(block.x, size.h - block.y - block.h), extent = vec2(block.w, block.h)
-    const texel = floor(base.uv.mul(atlas)), local = texel.sub(corner)
+    const local = floor(base.uv.mul(vec2(size.w, size.h))).sub(vec2(block.x, size.h - block.y - block.h))
     const inside = step(0, local.x).mul(step(0, local.y)).mul(step(local.x, block.w - 1)).mul(step(local.y, block.h - 1))
 
-    // Whole pixels throughout, or the pixel art would shimmer.
-    const at = floor(positionWorld.xy).add(0.5)
-    const broad = mx_noise_vec3(at.div(310)), fine = mx_noise_vec3(at.div(64).add(37.7))
-    const bend = floor(broad.xy.mul(34).add(fine.xy.mul(7)).add(0.5))
-    const uv = mix(base.uv, mod(local.add(bend), extent).add(corner).add(0.5).div(atlas), inside).toVar()
-
-    // Patches worn pale or damp and dark, and stones that lean warm or cold.
-    const shade = float(1).add(broad.z.mul(0.42)).add(fine.z.mul(0.3))
-    const lean = fine.x.add(broad.y).mul(0.16)
-    const tint = mix(vec3(1), vec3(lean.add(1), 1, lean.oneMinus()).mul(shade.clamp(0.5, 1.5)), inside)
-    // toVar() settles both here. Otherwise they would first be worked out inside the loop over lights, and be
+    const at = floor(positionWorld.xy).add(0.5) // whole pixels, or the pixel art would shimmer
+    const noise = mx_noise_float(at.div(170)).add(mx_noise_float(at.div(52).add(37.7)).mul(0.5))
+    const cover = smoothstep(-0.35, 0.5, noise).mul(float(amount)).mul(inside)
+    // toVar() settles it here. Otherwise it would first be worked out inside the loop over lights, and be
     // missing wherever no light reaches.
-    return { color: vec4(texture(tiles, uv).rgb.mul(tint), base.color.a).toVar(), uv } as Base
+    return { color: vec4(mix(base.color.rgb, vec3(c.r, c.g, c.b), cover), base.color.a).toVar(), uv: base.uv } as Base
   }
   own._rebuildColorNode()
   material.needsUpdate = true

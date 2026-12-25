@@ -4,7 +4,8 @@ import { WebGPURenderer } from 'three/webgpu'
 import { Flatland, Light2D, Sprite2D, TileMap2D, TiledLoader, type SpriteFrame } from 'three-flatland'
 import { DefaultLightEffect, NormalMapProvider } from '@three-flatland/presets'
 import type { Content, EntityDef, Facing, LightDef, SceneDef } from './content'
-import { vary, type Block } from './ground'
+import { blend, type Block } from './ground'
+import { flameTime, flicker, kindle } from './flame'
 import { Rain } from './rain'
 import { Sunshine } from './sunshine'
 import type { Weather } from './weather'
@@ -46,6 +47,7 @@ export class Renderer {
   private world!: World
   private atlas = { w: 1, h: 1 }
   private time = 0
+  private readonly still = matchMedia('(prefers-reduced-motion: reduce)')
   /** World pixels per CSS pixel. */
   private unit = 1
   private quality = 2
@@ -72,6 +74,7 @@ export class Renderer {
     lighting.shadowStrength = 0.94
     lighting.bandsEnabled = false
     lighting.lightHeight = 0.62
+    flicker(lighting)
     flat.setLighting(lighting)
     const { ambient, sun } = scene
     flat.add(new Light2D({ type: 'ambient', color: ambient.color, intensity: ambient.intensity }))
@@ -93,14 +96,16 @@ export class Renderer {
     flat.add(tiles)
     // After the map has joined the scene, which is when its materials get their lighting.
     for (const t of data.tilesets) {
-      // Each value of `vary` names a block, so a tileset can have several; a layer may use one of them.
-      const blocks = new Map<unknown, number[]>()
-      for (const [id, tile] of t.tiles) { const name = tile.properties?.vary; if (name) blocks.set(name, [...(blocks.get(name) ?? []), id]) }
-      if (t.texture) for (const ids of blocks.values()) {
+      // Each value of `ground` names a block, so a tileset can have several; a layer may use one of them.
+      const blocks = new Map<string, number[]>()
+      for (const [id, tile] of t.tiles) { const name = tile.properties?.ground; if (typeof name === 'string') blocks.set(name, [...(blocks.get(name) ?? []), id]) }
+      for (const [name, ids] of blocks) {
+        const into = scene.ground?.[name]
+        if (!into) continue
         const cols = ids.map((id) => id % t.columns), rows = ids.map((id) => Math.floor(id / t.columns)), x = Math.min(...cols), y = Math.min(...rows)
         const block: Block = { x: x * t.tileWidth, y: y * t.tileHeight, w: (Math.max(...cols) - x + 1) * t.tileWidth, h: (Math.max(...rows) - y + 1) * t.tileHeight }
         for (const layer of tiles.getLayers()) {
-          if (layer.data.data.some((gid) => ids.includes(gid - t.firstGid))) vary(layer.material, t.texture, { w: t.imageWidth, h: t.imageHeight }, block)
+          if (layer.data.data.some((gid) => ids.includes(gid - t.firstGid))) blend(layer.material, { w: t.imageWidth, h: t.imageHeight }, block, into)
         }
       }
     }
@@ -198,6 +203,7 @@ export class Renderer {
 
   draw(dt: number, focus: Entity): void {
     this.time += dt
+    flameTime.value = this.time % 3600
     this.keepUp(dt)
     const T = 32, H = this.world.height * T, W = this.world.width * T
     const vw = this.canvas.clientWidth * this.unit, vh = this.canvas.clientHeight * this.unit
@@ -248,12 +254,11 @@ export class Renderer {
     const r = def.radius * 32, lx = x + (def.offset?.[0] ?? 0), ly = y + (def.offset?.[1] ?? 0)
     L.enabled = lx > left - r && lx < left + vw + r && ly > bottom - r && ly < bottom + vh + r
     if (!L.enabled) return
-    const t = this.time * 9 + v.phase, f = def.flicker ?? 0
-    const flame = 1 + f * (Math.sin(t) * 0.5 + Math.sin(t * 2.3) * 0.3 + Math.sin(t * 5.1) * 0.2)
     L.position.set(lx, ly, 0)
     L.color = new Color(def.color)
-    L.distance = r * (0.97 + flame * 0.03)
-    L.intensity = def.intensity * flame
+    L.distance = r
+    L.intensity = def.intensity
+    kindle(L, this.still.matches ? 0 : def.flicker ?? 0, v.phase)
     L.castsShadow = def.shadows !== false
   }
 

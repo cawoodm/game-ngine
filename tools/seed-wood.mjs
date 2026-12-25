@@ -97,9 +97,9 @@ const map = { type: 'map', version: '1.10', tiledversion: '1.11.2', orientation:
 const tiles = [], bool = (name) => ({ name, type: 'bool', value: true }), string = (name, value) => ({ name, type: 'string', value })
 for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
   const at = r * 8 + c
-  tiles.push({ id: T.grass + at, properties: [string('step', 'grass'), string('vary', 'grass')] })
-  tiles.push({ id: T.canopy + at, properties: [bool('solid'), string('vary', 'canopy')] })
-  tiles.push({ id: T.path + at, properties: [string('step', 'earth'), string('vary', 'path')] })
+  tiles.push({ id: T.grass + at, properties: [string('step', 'grass'), string('ground', 'grass')] })
+  tiles.push({ id: T.canopy + at, properties: [bool('solid'), string('ground', 'canopy')] })
+  tiles.push({ id: T.path + at, properties: [string('step', 'earth'), string('ground', 'path')] })
 }
 for (let c = 0; c < 4; c++) tiles.push({ id: T.trunks + c, properties: [bool('solid')] })
 const tileset = { type: 'tileset', version: '1.10', tiledversion: '1.11.2', name: 'wood', image: 'tiles.png', imagewidth: 256, imageheight: 384, margin: 0, spacing: 0,

@@ -124,7 +124,7 @@ shows the item; with no line to go with, the item gets a box of its own. The sat
 |---|---|
 | `sprite` | `frame` size in pixels; `walks` for four-direction sheets |
 | `solid`, `castsShadow`, `flat`, `hidden` | blocks the way; blocks light; lies on the ground; starts out of sight |
-| `light` | `color`, `radius` in tiles, `intensity`, `flicker`, `offset`, `shadows` |
+| `light` | `color`, `radius` in tiles, `intensity`, `flicker` from 0 to 1, `offset`, `shadows` |
 | `states`, `state` | named overrides of `frames`, `solid`, `castsShadow`, `light`; and the first one |
 | `sound`, `steps` | looping sound; footsteps |
 | `near`, `fps` | reach of `on_near`; animation speed, except for walking |
@@ -136,6 +136,7 @@ Whoever carries a light should not cast shadows, or they stand in their own dark
 Each folder in `content/maps` is a scene. Its `scene.json` sets the light, weather and sound:
 
 - `ambient`: light everywhere. `sun` adds daylight with `color`, `intensity` and `from`, and long shadows.
+- `ground`: what each kind of ground fades into, as `"cobble": { "color": "#2b2a33", "amount": 0.85 }`.
 - `weather`: `rain` or `sunshine`. Both are shaders on one rectangle in front of the scene.
 - `sounds`: the `music` and `ambient` loops.
 
@@ -155,9 +156,8 @@ Two more tile properties save work:
 
 - `entity`: wherever the tile is drawn, that entity stands. Every lit window is a `window_glow`, so painting one
   adds its light.
-- `vary`: marks a rectangle of tiles that repeats without a seam. A shader bends and tints it with Perlin noise, so
-  that the pattern does not show. Its value names the rectangle, so a tileset can have several. The cobbles and the forest
-  floor use it; the amounts are in `src/engine/ground.ts`.
+- `ground`: names a rectangle of tiles that repeats without a seam. A shader fades it, in patches of Perlin noise, into
+  a background colour, so that the repeat does not show. `scene.json` sets the colour and amount for each name.
 
 The built site carries the map as `.json`, because many hosts refuse Tiled's own file extensions.
 

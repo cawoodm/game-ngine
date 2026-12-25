@@ -22,7 +22,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -37,7 +37,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -52,7 +52,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -67,7 +67,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -82,7 +82,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -97,7 +97,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -112,7 +112,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -127,7 +127,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -142,7 +142,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -157,7 +157,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -172,7 +172,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -187,7 +187,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -202,7 +202,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -217,7 +217,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -232,7 +232,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -247,7 +247,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -262,7 +262,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -277,7 +277,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -292,7 +292,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -307,7 +307,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -322,7 +322,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -337,7 +337,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -352,7 +352,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -367,7 +367,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -382,7 +382,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -397,7 +397,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -412,7 +412,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -427,7 +427,7 @@
      "value": "grass"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -442,7 +442,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -457,7 +457,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -472,7 +472,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -487,7 +487,7 @@
      "value": true
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "canopy"
     }
@@ -502,7 +502,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -517,7 +517,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -532,7 +532,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -547,7 +547,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -602,7 +602,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -617,7 +617,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -632,7 +632,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -647,7 +647,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -662,7 +662,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -677,7 +677,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -692,7 +692,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -707,7 +707,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -722,7 +722,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -737,7 +737,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -752,7 +752,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }
@@ -767,7 +767,7 @@
      "value": "earth"
     },
     {
-     "name": "vary",
+     "name": "ground",
      "type": "string",
      "value": "path"
     }

@@ -96,7 +96,7 @@ export interface GameDef {
 export interface GroundDef {
   color: string
   amount: number
-  /** Another kind of ground, which grows into this one: thickly where they meet, thinly elsewhere. */
+  /** Another kind of ground, which grows over the edge of this one where they meet. */
   overgrown?: string
 }
 

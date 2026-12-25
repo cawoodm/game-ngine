@@ -137,8 +137,7 @@ Each folder in `content/maps` is a scene. Its `scene.json` sets the light, weath
 
 - `ambient`: light everywhere. `sun` adds daylight with `color`, `intensity` and `from`, and long shadows.
 - `ground`: what each kind of ground fades into, as `"cobble": { "color": "#2b2a33", "amount": 0.7 }`. Add
-  `"overgrown": "grass"` to let grass grow into it: thickly where they meet on the map, and here and there between the
-  stones elsewhere. The two rectangles of tiles must be the same size.
+  `"overgrown": "grass"` to let grass grow over its edge, between the stones first, where they meet on the map. The two rectangles of tiles must be the same size.
 - `weather`: `rain` or `sunshine`. Both are shaders on one rectangle in front of the scene.
 - `sounds`: the `music` and `ambient` loops.
 

@@ -9,19 +9,15 @@ import type { GroundDef } from './content'
 
 /** A rectangle of tiles that repeats without a seam, in texels from the top left of the tileset. */
 export interface Block { x: number; y: number; w: number; h: number }
-/** What grows into a ground: its own block, of the same size, and how much of it is near, from `spread`. */
+/** What grows into a ground: its own block, of the same size, and where it is on the map, from `spread`. */
 export interface Growth { block: Block; near: Texture; world: { w: number; h: number } }
 
 type Base = { color: Node<'vec4'>; uv: Node<'vec2'> }
 
-/** How much of what grows is near each cell of the map, 0 to 1. `has` counts rows from the top, as Tiled does. */
+/** Where on the map something grows, 1 or 0 for each cell. `has` counts rows from the top, as Tiled does. */
 export function spread(w: number, h: number, has: (x: number, y: number) => boolean): Texture {
   const data = new Uint8Array(w * h * 4)
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let sum = 0
-    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (has(Math.min(w - 1, Math.max(0, x + a)), Math.min(h - 1, Math.max(0, y + b)))) sum++
-    data.fill(Math.round((sum / 9) * 255), ((h - 1 - y) * w + x) * 4, ((h - 1 - y) * w + x) * 4 + 4)
-  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (has(x, y)) data.fill(255, ((h - 1 - y) * w + x) * 4, ((h - 1 - y) * w + x) * 4 + 4)
   const t = new DataTexture(data, w, h)
   t.minFilter = t.magFilter = LinearFilter // the shader reads it smoothly from cell to cell
   t.needsUpdate = true
@@ -47,10 +43,12 @@ export function blend(material: Sprite2DMaterial, tiles: Texture, size: { w: num
       const local = texel.sub(mix(corner(block), corner(growth.block), grown)).add(0.5)
       const bare = local.add(corner(block)).div(atlas), covered = local.add(corner(growth.block)).div(atlas)
       const near = texture(growth.near, at.div(vec2(growth.world.w, growth.world.h))).r
-      const reach = near.mul(1.3).add(noise(96, 11.3).mul(0.75)).add(noise(27, 5.1).mul(0.4)).add(noise(6, 71.9).mul(0.25))
+      // `near` is a half where the two meet. The noise is too weak to reach the middle of a tile, so that a path one
+      // tile wide stays a path.
+      const reach = near.add(noise(27, 5.1).mul(0.3)).add(noise(6, 71.9).mul(0.14))
       // The joints between stones, which are drawn dark, fill first; the tops of the stones go under last.
       const top = smoothstep(0.02, 0.12, texture(tiles, bare).g)
-      const hidden = step(top.mul(0.45).add(0.16), reach)
+      const hidden = step(top.mul(0.2).add(0.42), reach)
       uv = mix(base.uv, mix(bare, covered, hidden), either).toVar()
       stone = either.mul(hidden.oneMinus())
     }

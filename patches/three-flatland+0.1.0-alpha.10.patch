@@ -1,5 +1,5 @@
 diff --git a/node_modules/three-flatland/dist/lights/OcclusionPass.js b/node_modules/three-flatland/dist/lights/OcclusionPass.js
-index ae41dfd..7c4f81b 100644
+index ae41dfd..271f4a2 100644
 --- a/node_modules/three-flatland/dist/lights/OcclusionPass.js
 +++ b/node_modules/three-flatland/dist/lights/OcclusionPass.js
 @@ -219,7 +219,8 @@ var OcclusionPass = class {
@@ -12,3 +12,17 @@ index ae41dfd..7c4f81b 100644
  	material.colorNode = Fn(() => {
  		const instanceUV = attribute("instanceUV", "vec4");
  		const flip = readFlip();
+@@ -227,7 +228,12 @@ function buildOcclusionMaterial(texture$1, tightMesh = false) {
+ 		const flippedUV = vec2(select(flip.x.greaterThan(float(0)), baseUV.x, float(1).sub(baseUV.x)), select(flip.y.greaterThan(float(0)), baseUV.y, float(1).sub(baseUV.y)));
+ 		const rotated = readRotatedFrameFlag();
+ 		const alpha = texture(texture$1, vec2(select(rotated, flippedUV.y, flippedUV.x), select(rotated, float(1).sub(flippedUV.x), flippedUV.y)).mul(vec2(instanceUV.z, instanceUV.w)).add(vec2(instanceUV.x, instanceUV.y))).a;
+-		const mask = select(readCastShadowFlag(), float(1), float(0));
++		// A standing thing blocks light only where it meets the ground. userData.shadowBase is the depth of that
++		// base as a share of the frame's width; without it the whole picture casts, as before.
++		const shadowBase = texture$1.userData.shadowBase, image = texture$1.image;
++		const grounded = shadowBase ? baseUV.y.mul(instanceUV.w.mul(image.height)).lessThan(instanceUV.z.mul(image.width * shadowBase)) : null;
++		const casts = grounded ? readCastShadowFlag().and(grounded) : readCastShadowFlag();
++		const mask = select(casts, float(1), float(0));
+ 		const casterAlpha = select(alpha.mul(mask).greaterThan(float(.01)), float(1), float(0));
+ 		return vec4(float(0), float(0), float(0), casterAlpha);
+ 	})();

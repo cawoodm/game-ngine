@@ -14,6 +14,10 @@ import type { Entity, World } from './world'
 const ROW: Record<Facing, number> = { down: 0, left: 1, right: 2, up: 3 }
 /** Tiles across the shorter side of the screen. */
 const VIEW = 11
+/** How deep the foot of a standing thing is, as a share of its width. Only that much of it blocks lamplight. */
+const BASE = 0.3
+/** Length of a sun shadow, as a share of the height of what throws it. */
+const CAST = 0.8
 /** Drawing order, above every tile layer. */
 const FLAT = 3, SHADE = 4, STANDING = 5
 
@@ -137,6 +141,7 @@ export class Renderer {
     }
     defs.forEach((d, i) => this.sheets.set(d.id, { image: images[i]![0], ...spots[i]!, cols: Math.floor(images[i]![0].width / d.sprite!.frame[0]) }))
     this.colours = draw(0)
+    this.colours.userData.shadowBase = BASE // read by our patch to three-flatland
     this.normals = draw(1)
   }
   private normals!: Texture
@@ -166,11 +171,11 @@ export class Renderer {
         provider.normalMap = this.normals
         sprite.addEffect(provider)
         flat.add(sprite)
-        if (stage.sun && e.def.castsShadow) {
-          // The thing itself, blackened and laid on the ground, turned about its foot away from the sun.
-          shade = new Sprite2D({ texture: this.colours, anchor: [0.5, 0], sortLayer: SHADE, frame: this.frame(e.def, 0), tint: 0x0a1420, alpha: 0.42, lit: false })
-          shade.scale.set(w, h * 0.62, 1)
-          shade.rotation.z = Math.atan2(-stage.from[1], -stage.from[0]) - Math.PI / 2
+        if (stage.sun && [e.def, ...Object.values(e.def.states ?? {})].some((s) => s.castsShadow)) {
+          // The thing itself, blackened and laid on the ground: its foot stays put and its top leans away from the sun.
+          shade = new Sprite2D({ texture: this.colours, anchor: [0.5, 0], sortLayer: SHADE, frame: this.frame(e.def, 0), tint: 0x0a1420, alpha: 0.62, lit: false })
+          shade.scale.set(w, h, 1)
+          lean(shade, -stage.from[0] * CAST, -stage.from[1] * CAST)
           flat.add(shade)
         }
       }
@@ -286,5 +291,16 @@ export class Renderer {
   above(e: Entity): { x: number; y: number } {
     const wx = (e.px + e.w / 2) * 32, wy = (this.world.height - e.py - e.h) * 32 + (e.def.sprite?.frame[1] ?? 32) + 6
     return { x: (wx - this.camera.left) / this.unit, y: (this.camera.top - wy) / this.unit }
+  }
+}
+
+/** Moves the top of a sprite by this share of its height, right and up from its foot. Sprites cannot lean on their own. */
+function lean(sprite: Sprite2D, right: number, up: number): void {
+  const plain = sprite.updateMatrix.bind(sprite)
+  sprite.updateMatrix = () => {
+    plain()
+    const m = sprite.matrix.elements, h = sprite.scale.y
+    m[4] = h * right; m[5] = h * up
+    m[12] = sprite.position.x + (h * right) / 2; m[13] = sprite.position.y + (h * up) / 2 // where the middle ends up
   }
 }

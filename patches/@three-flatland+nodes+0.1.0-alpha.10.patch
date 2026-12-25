@@ -1,0 +1,14 @@
+diff --git a/node_modules/@three-flatland/nodes/dist/lighting/shadows.js b/node_modules/@three-flatland/nodes/dist/lighting/shadows.js
+index 7e641d0..1d41a11 100644
+--- a/node_modules/@three-flatland/nodes/dist/lighting/shadows.js
++++ b/node_modules/@three-flatland/nodes/dist/lighting/shadows.js
+@@ -223,7 +223,8 @@ function shadowSDF2D(surfaceWorldPos, lightWorldPos, sdfTexture, worldSize, worl
+ 			return vec2(u.x, float(1).sub(u.y));
+ 		};
+ 		const onCaster = texture(sdfTexture, worldToSDFUV(surfaceWorldPos)).r.lessThan(float(0));
+-		const t = (fragmentCastsShadow ? onCaster.and(fragmentCastsShadow) : onCaster).select(startOffsetNode, float(0)).toVar();
++		// A caster's whole picture steps clear of its own base, not only the part that lies over it.
++		const t = (fragmentCastsShadow ?? onCaster).select(startOffsetNode, float(0)).toVar();
+ 		const shadow = float(1).toVar();
+ 		const hitT = float(0).toVar();
+ 		Loop(steps, () => {

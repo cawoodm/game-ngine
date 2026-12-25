@@ -4,5 +4,5 @@
   "steps": "player/step",
   "solid": true,
   "light": { "color": "#ffb765", "radius": 6.4, "intensity": 2.2, "flicker": 0.5, "offset": [0, 2] },
-  "states": { "day": { "light": null } }
+  "states": { "day": { "light": null, "castsShadow": true } }
 }

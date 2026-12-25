@@ -168,4 +168,6 @@ the same name. `npm run seed-map` only writes a map if there is none.
 
 - `patches/` fixes a three-flatland alpha bug that made every shadow caster land on the same spot.
   It is applied on install. Check whether it is still needed before upgrading.
+  They also make standing things block light only at their base, about as deep as 0.3 of their width, instead of with
+  their whole picture (`shadowBase`).
 - Progress is saved in the browser. A save that no longer fits the scripts starts a new game.

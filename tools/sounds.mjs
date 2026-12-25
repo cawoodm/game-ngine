@@ -156,15 +156,28 @@ const chirp = (from, to, len, warble = 0) => { let ph = 0; return make(len, (t) 
 }
 save('entities/player/step_earth', add(hit(0.14, 170, 1, 0.026, 'low'), hit(0.07, 1100, 0.9, 0.012), 0.005, 0.3), 0.85)
 {
-  // Sixteen bars in D major: the same lute, awake. A whistle joins for the second half.
-  const beat = 0.5, bar = beat * 4, n = bar * 16, music = make(n), note = (s) => 146.83 * 2 ** (s / 12)
+  // Twenty-four bars in D major: the same lute, awake. A whistle has the tune from the first beat, a second one joins
+  // it for the repeat, and a hand drum keeps them walking.
+  const beat = 0.5, bar = beat * 4, bars = 24, n = bar * bars, music = make(n), note = (s) => 146.83 * 2 ** (s / 12)
   const string = (f, seconds = 1.9) => { const size = Math.round(RATE / f), line = filter(make(size / RATE, noise), 'low', 3400), out = make(seconds); for (let i = 0; i < out.length; i++) { const k = i % size; out[i] = line[k]; line[k] = 0.4975 * (line[k] + line[(k + 1) % size]) } return out.map((v, i) => v * Math.min(1, (out.length - i) / 2000)) }
-  const chords = [[0, 7, 12, 16], [0, 7, 12, 16], [5, 12, 17, 21], [0, 7, 12, 16], [-3, 9, 12, 16], [-5, 7, 11, 14], [5, 12, 17, 21], [-5, 7, 11, 14]]
+  const I = [0, 7, 12, 16], IV = [5, 12, 17, 21], V = [-5, 7, 11, 14], vi = [-3, 9, 12, 16]
+  const chords = [I, I, IV, I, vi, V, IV, V, I, I, IV, I, vi, V, IV, I, vi, IV, I, V, vi, IV, V, V]
   const strings = make(n)
-  for (let b = 0; b < 16; b++) { const c = chords[b % 8]; [0, 2, 1, 3, 2, 1, 3, 2].forEach((k, i) => add(strings, string(note(c[k])), b * bar + i * (beat / 2) + R() * 0.012, i ? 0.42 + R() * 0.18 : 0.9, true)) }
-  add(music, strings)
+  chords.forEach((c, b) => [0, 2, 1, 3, 2, 1, 3, 2].forEach((k, i) => add(strings, string(note(c[k])), b * bar + i * (beat / 2) + R() * 0.012, i ? 0.4 + R() * 0.18 : 0.9, true)))
+  add(music, strings, 0, 0.8)
   for (const [t, g] of [[0.11, 0.2], [0.23, 0.12]]) add(music, filter(strings, 'low', 2200, 0.7, true), t, g, true)
-  const tune = [[8, 0, 24, 1.5], [8, 1.5, 26, 0.5], [8, 2, 28, 2], [9, 0, 31, 1], [9, 1, 28, 1], [9, 2, 26, 2], [10, 0, 29, 1.5], [10, 1.5, 28, 0.5], [10, 2, 26, 1], [10, 3, 24, 1], [11, 0, 28, 3], [12, 0, 28, 1], [12, 1, 26, 1], [12, 2, 24, 2], [13, 0, 23, 1.5], [13, 1.5, 24, 0.5], [13, 2, 26, 2], [14, 0, 29, 1], [14, 1, 28, 1], [14, 2, 26, 1], [14, 3, 21, 1], [15, 0, 23, 2.5]]
-  for (const [b, at, s, len] of tune) { const d = len * beat * 0.96; let ph = 0; add(music, make(d, (t) => { ph += (TAU * note(s) * (1 + Math.sin(TAU * 5.2 * t) * 0.005 * Math.min(1, t / 0.3))) / RATE; return (Math.sin(ph) + Math.sin(ph * 2) * 0.18 + noise() * 0.03) * Math.min(1, t / 0.05, (d - t) / 0.08) }), b * bar + at * beat, 0.2, true) }
-  save('sounds/music_wood', filter(music, 'low', 4600, 0.7, true).filter((_, i) => i % 2 === 0), 0.75, true, RATE / 2)
+  // Each bar is a run of [semitones above D3, beats].
+  const first = [[[24, 1], [26, 0.5], [28, 0.5], [31, 2]], [[28, 1], [31, 1], [28, 2]], [[29, 1.5], [31, 0.5], [33, 2]], [[31, 1], [28, 1], [24, 2]], [[28, 1.5], [26, 0.5], [24, 1], [21, 1]], [[23, 1], [26, 1], [31, 2]]]
+  const tune = [
+    ...first, [[33, 1], [31, 0.5], [29, 0.5], [28, 1], [26, 1]], [[26, 1], [23, 1], [26, 2]],
+    ...first, [[29, 1], [28, 1], [26, 1], [29, 1]], [[28, 1], [24, 3]],
+    [[33, 1.5], [31, 0.5], [28, 2]], [[29, 1], [33, 1], [36, 2]], [[36, 1], [31, 1], [28, 2]], [[26, 1], [28, 1], [23, 2]],
+    [[28, 0.5], [31, 0.5], [33, 1], [31, 1], [28, 1]], [[29, 2], [33, 1], [31, 1]], [[31, 1.5], [29, 0.5], [28, 1], [26, 1]], [[26, 2], [23, 2]],
+  ]
+  const whistle = (s, d) => { let ph = 0; return make(d, (t) => { ph += (TAU * note(s) * (1 + Math.sin(TAU * 5.2 * t) * 0.005 * Math.min(1, t / 0.3))) / RATE; return (Math.sin(ph) + Math.sin(ph * 2) * 0.22 + Math.sin(ph * 3) * 0.06 + noise() * 0.03) * Math.min(1, t / 0.04, (d - t) / 0.08) }) }
+  const scale = [0, 2, 4, 5, 7, 9, 11], below = (s) => { const k = Math.floor(s / 12) * 7 + scale.indexOf(s % 12) - 2; return Math.floor(k / 7) * 12 + scale[k % 7] } // a third down
+  tune.forEach((run, b) => { let at = b * bar; for (const [s, len] of run) { add(music, whistle(s, len * beat * 0.95), at, 0.34, true); if (b >= 8) add(music, whistle(below(s), len * beat * 0.95), at + 0.01, 0.14, true); at += len * beat } })
+  const drum = add(ring(0.3, 150, [[1, 1, 0.07], [1.6, 0.5, 0.04]]), hit(0.06, 900, 1, 0.012), 0, 0.5)
+  for (let b = 0; b < bars; b++) for (const [at, g] of [[0, 0.45], [1.5, 0.2], [2, 0.32], [3, 0.2]]) add(music, drum, b * bar + at * beat, g, true)
+  save('sounds/music_wood', filter(music, 'low', 4600, 0.7, true).filter((_, i) => i % 2 === 0), 0.8, true, RATE / 2)
 }

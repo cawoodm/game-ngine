@@ -14,7 +14,7 @@ export class Audio {
   private touched = false
 
   constructor(content: Content, base: string, private readonly volumes: Volumes) {
-    for (const [key, path] of Object.entries(content.sounds)) this.files.set(key, fetch(`${base}content/${path}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null))
+    for (const [key, path] of Object.entries(content.sounds)) this.files.set(key, download(`${base}content/${path}`))
     // Browsers block sound until the first touch, click or key, and phones take it away again after a call or a
     // switch of app. So nothing is opened before then, and every later press checks. Safari counts touchend and
     // click as a press but not pointerup; Chrome counts them all.
@@ -123,6 +123,15 @@ export class Audio {
     source.onended = () => { pan.disconnect() }
     return { source, gain, pan }
   }
+}
+
+/** A phone on the move drops the odd file, and one that never came would be silent for good, so ask again a few times. */
+async function download(url: string): Promise<ArrayBuffer | null> {
+  for (const wait of [0, 1, 4, 15]) {
+    await new Promise((r) => setTimeout(r, wait * 1000))
+    try { const r = await fetch(url); if (r.ok) return await r.arrayBuffer(); if (r.status === 404) return null } catch { /* offline: try again */ }
+  }
+  return null
 }
 
 /** Slider position to loudness: the default leaves the mix as made, with room above it. */

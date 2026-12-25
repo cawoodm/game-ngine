@@ -2,7 +2,7 @@ import '@fontsource/im-fell-english/latin-400.css'
 import './style.css'
 import content from 'virtual:content'
 import { Audio } from './engine/audio'
-import { CHANNELS, DEFAULT_VOLUME, PACE, type Settings, type Volumes } from './engine/content'
+import { CHANNELS, DEFAULT_VOLUME, LOOKS, PACE, type Settings, type Volumes } from './engine/content'
 import { bindInput } from './engine/input'
 import { Renderer } from './engine/render'
 import { Session, type Save } from './engine/session'
@@ -23,13 +23,14 @@ const store = {
 const SETTINGS = 'settings'
 const settings = { // kept apart from the save, so that starting again keeps them
   read(): Settings {
-    const s: Settings = { volumes: Object.fromEntries(CHANNELS.map((c) => [c, DEFAULT_VOLUME])) as Volumes, pace: PACE.normal }
+    const s: Settings = { volumes: Object.fromEntries(CHANNELS.map((c) => [c, DEFAULT_VOLUME])) as Volumes, pace: PACE.normal, look: 'none' }
     const within = (v: unknown, min: number, max: number, or: number) => (typeof v === 'number' ? Math.min(max, Math.max(min, v)) : or)
     try {
       const kept = JSON.parse(localStorage.getItem(SETTINGS) ?? 'null') as Partial<Settings> | null
       // Volumes once had a place of their own.
       const volumes = kept?.volumes ?? (JSON.parse(localStorage.getItem('volume') ?? 'null') as Partial<Volumes> | null)
       for (const c of CHANNELS) s.volumes[c] = within(volumes?.[c], 0, 100, DEFAULT_VOLUME)
+      s.look = LOOKS.find((l) => l === kept?.look) ?? 'none'
       s.pace = within(kept?.pace, PACE.min, PACE.max, PACE.normal)
     } catch { /* unreadable: use the defaults */ }
     return s
@@ -86,6 +87,7 @@ async function main(): Promise<void> {
     sound: (key, at) => audio.play(key, at, session.player.self),
     volume: (channel, v) => { audio.setVolume(channel, v); settings.write(chosen) },
     pace: () => { walkAtPace(); settings.write(chosen) },
+    look: (l) => { renderer.wear(l); settings.write(chosen) },
     restart: () => { if (!trial) store.clear(); location.reload() },
     travel: async () => {
       const { onward } = session
@@ -99,6 +101,7 @@ async function main(): Promise<void> {
   const asked = new URLSearchParams(location.search).get('scene'), trial = asked && content.scenes[asked] ? asked : null
   const keep = (s: Save) => { if (!trial) store.write(s) }
   const save = trial ? null : store.read(), here = save?.scene ?? content.game.map
+  renderer.wear(chosen.look)
   await renderer.load()
   begin(await load(trial ?? (content.scenes[here] ? here : content.game.map)))
   renderer.resize()

@@ -103,6 +103,9 @@ not in the folder is looked up in `content/sounds/`. The rest is data:
 Players set three volumes under Settings: *Music*, *Ambient* (rain and every looping `sound`) and *Effects*
 (footsteps, items and everything a script plays).
 
+Settings > *Picture* lays a look over the game: CRT, old film or handheld, and plain unless chosen. They are in
+`src/engine/effects.ts`. A chosen look costs a second drawing pass; plain does not.
+
 ### Items
 
 An item is an entity whose folder declares it and whose `entity.json` names it:

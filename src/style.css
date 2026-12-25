@@ -2,6 +2,7 @@
 * { box-sizing: border-box }
 html, body { height: 100%; margin: 0; overflow: hidden; background: var(--night); color: var(--bone); font: 20px/1.4 'IM Fell English', Georgia, serif; overscroll-behavior: none }
 canvas { image-rendering: pixelated }
+#world.soft { image-rendering: auto }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
 #ui { pointer-events: none }
 #ui { position: fixed; inset: 0 }
@@ -65,6 +66,11 @@ dialog::backdrop { background: #05060a99 }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line) }
 .tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; margin-bottom: -1px; color: #aaa391 }
 .tab[aria-selected=true] { color: var(--flame); border-color: var(--flame) }
+.look { display: flex; align-items: center; gap: 14px; min-height: 48px; cursor: pointer }
+.look input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; border: 2px solid var(--line); border-radius: 50%; cursor: pointer }
+.look input:checked { border-color: var(--flame); background: radial-gradient(circle, var(--flame) 0 45%, transparent 52%) }
+.look input:checked + span { color: var(--flame) }
+.look input:focus-visible { outline: 2px solid var(--flame); outline-offset: 3px }
 .slider { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 2.8em; align-items: center; gap: 12px; min-height: 52px }
 .slider output { text-align: right; color: #c3bba6 }
 .slider input { appearance: none; -webkit-appearance: none; width: 100%; height: 48px; margin: 0; background: none; cursor: pointer; touch-action: none }

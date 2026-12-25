@@ -1,5 +1,5 @@
 // Everything drawn with HTML on top of the world.
-import { CHANNELS, PACE, type Channel, type Content, type Settings } from './content'
+import { CHANNELS, LOOKS, PACE, type Channel, type Content, type Look, type Settings } from './content'
 import type { Exchange, Line } from './script'
 import type { Interface } from './session'
 import type { Entity } from './world'
@@ -15,6 +15,7 @@ export interface UiHooks {
   sound(key: string, at?: Entity): void
   volume(channel: Channel, volume: number): void
   pace(percent: number): void
+  look(look: Look): void
 }
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const n = document.createElement(tag)
@@ -176,7 +177,7 @@ export class Ui implements Interface {
     tabs.setAttribute('role', 'tablist')
     page.append(tabs)
     // One entry per tab.
-    const panels = [{ name: words.sound, panel: this.soundPanel() }, { name: words.movement, panel: this.movementPanel() }].map(({ name, panel }, i) => {
+    const panels = [{ name: words.sound, panel: this.soundPanel() }, { name: words.movement, panel: this.movementPanel() }, { name: words.picture, panel: this.picturePanel() }].map(({ name, panel }, i) => {
       const tab = el('button', 'tab', name); tab.type = 'button'; tab.id = `tab-${i}`
       tab.setAttribute('role', 'tab'); tab.setAttribute('aria-controls', `panel-${i}`)
       panel.id = `panel-${i}`; panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', tab.id)
@@ -208,6 +209,17 @@ export class Ui implements Interface {
   private movementPanel(): HTMLElement {
     const panel = el('div')
     panel.append(this.slider(this.content.game.settings.walkSpeed, PACE, this.chosen.pace, (v) => { this.chosen.pace = v; this.hooks.pace(v) }))
+    return panel
+  }
+  private picturePanel(): HTMLElement {
+    const panel = el('div', 'looks'), words = this.content.game.settings
+    for (const look of LOOKS) {
+      const row = el('label', 'look'), pick = el('input')
+      pick.type = 'radio'; pick.name = 'look'; pick.checked = look === this.chosen.look
+      pick.onchange = () => { this.chosen.look = look; this.hooks.look(look) }
+      row.append(pick, el('span', '', words.looks[look]))
+      panel.append(row)
+    }
     return panel
   }
   sound(key: string, at?: Entity): void { this.hooks.sound(key, at) }

@@ -26,7 +26,11 @@ export type Channel = (typeof CHANNELS)[number]
 export type Volumes = Record<Channel, number>
 export const DEFAULT_VOLUME = 70
 
-export interface Settings { volumes: Volumes; /** Percent of the game's own walking speed. */ pace: number }
+/** What can be laid over the picture. */
+export const LOOKS = ['none', 'crt', 'film', 'handheld'] as const
+export type Look = (typeof LOOKS)[number]
+
+export interface Settings { volumes: Volumes; /** Percent of the game's own walking speed. */ pace: number; look: Look }
 export const PACE = { min: 60, max: 200, step: 10, normal: 100 }
 
 /** A looping sound. `file` is "folder/name" for an entity's own sound, or "name" for one in content/sounds. */
@@ -86,7 +90,7 @@ export interface GameDef {
   close: string
   /** Tiles per second. Players can adjust it. */
   walkSpeed: number
-  settings: { title: string; sound: string; movement: string; walkSpeed: string } & Record<Channel, string>
+  settings: { title: string; sound: string; movement: string; walkSpeed: string; picture: string; looks: Record<Look, string> } & Record<Channel, string>
   /** Heard when an item changes hands. */
   sounds?: { taken?: string; dropped?: string }
 }

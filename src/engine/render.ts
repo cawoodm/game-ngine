@@ -3,8 +3,9 @@ import { CanvasTexture, Color, NearestFilter, NoColorSpace, OrthographicCamera, 
 import { WebGPURenderer } from 'three/webgpu'
 import { Flatland, Light2D, Sprite2D, TileMap2D, TiledLoader, type SpriteFrame } from 'three-flatland'
 import { DefaultLightEffect, NormalMapProvider } from '@three-flatland/presets'
-import type { Content, EntityDef, Facing, LightDef, SceneDef } from './content'
+import type { Content, EntityDef, Facing, LightDef, SceneDef, Look } from './content'
 import { blend, spread, type Block } from './ground'
+import { lens, lookPass, through } from './effects'
 import { flameTime, flicker, kindle } from './flame'
 import { Rain } from './rain'
 import { Sunshine } from './sunshine'
@@ -155,8 +156,11 @@ export class Renderer {
     for (const v of this.views.values()) for (const part of [v.sprite, v.shade, v.light]) if (part) this.stage.flat.remove(part)
     this.views.clear()
     const old = this.stage
-    this.stage = stage
-    if (old && old !== stage) old.flat.dispose()
+    if (old !== stage) {
+      this.stage = stage
+      old?.flat.dispose()
+      this.dress()
+    }
     const { flat } = stage
     this.world = world
     for (const e of world.entities.values()) {
@@ -199,6 +203,19 @@ export class Renderer {
     const b = this.gpu.backend as unknown as { isWebGPUBackend?: boolean; gl?: WebGL2RenderingContext }
     const card = b.gl?.getExtension('WEBGL_debug_renderer_info')
     return `${b.isWebGPUBackend ? 'WebGPU' : 'WebGL 2'} ${card ? b.gl!.getParameter(card.UNMASKED_RENDERER_WEBGL) : ''}\ncanvas ${this.canvas.width} x ${this.canvas.height}, quality ${this.quality}, dpr ${devicePixelRatio}`
+  }
+
+  private look: Look = 'none'
+  /** Lay a look over the picture, or 'none'. */
+  wear(look: Look): void {
+    this.look = look
+    this.canvas.classList.toggle('soft', look !== 'none')
+    if (this.stage) this.dress()
+  }
+  private dress(): void {
+    this.stage.flat.clearPasses() // unlike removePass(), this goes back to drawing straight to the screen
+    const pass = lookPass(this.look)
+    if (pass) this.stage.flat.addPass(pass)
   }
 
   resize(): void {
@@ -244,6 +261,8 @@ export class Renderer {
     this.stage.sun?.position.set(left + vw / 2 + this.stage.from[0] * 1e5, bottom + vh / 2 + this.stage.from[1] * 1e5, 0)
     this.stage.tiles.update(dt * 1000)
     this.stage.weather?.update(Math.min(dt, 0.05), [left, bottom], [vw, vh], [(focus.px + 0.5) * T, H - (focus.py + 0.5) * T + 16])
+    lens.time.value = this.still.matches ? 0 : this.time % 3600
+    lens.view.value.set(vw, vh)
     this.stage.flat.render(this.gpu)
   }
 
@@ -279,13 +298,18 @@ export class Renderer {
     if (this.time > 3 && this.slow > 0.6) { this.quality = 1; this.resize() }
   }
 
+  /** The point of the world under a point of the screen, y up. */
+  private under(cssX: number, cssY: number): [number, number] {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, [x, y] = through(this.look, cssX / w, cssY / h)
+    return [this.camera.left + x * w * this.unit, this.camera.top - y * h * this.unit]
+  }
   toTile(cssX: number, cssY: number): { x: number; y: number } {
-    const wx = this.camera.left + cssX * this.unit, wy = this.camera.top - cssY * this.unit
+    const [wx, wy] = this.under(cssX, cssY)
     return { x: Math.floor(wx / 32), y: Math.floor((this.world.height * 32 - wy) / 32) }
   }
   /** Whoever is drawn under a point: people are taller than the tile they stand on. */
   pick(cssX: number, cssY: number): Entity | undefined {
-    const wx = this.camera.left + cssX * this.unit, wy = this.world.height * 32 - (this.camera.top - cssY * this.unit)
+    const [wx, up] = this.under(cssX, cssY), wy = this.world.height * 32 - up
     return [...this.world.entities.values()].filter((e) => {
       if (!e.visible || !e.def.sprite) return false
       const w = Math.max(24, e.def.sprite.frame[0]), h = Math.max(28, e.def.sprite.frame[1]), foot = (e.py + e.h) * 32

@@ -100,7 +100,7 @@ for (const b of [T.stoneTop, T.stoneBase, T.timberTop, T.timberBase]) for (let c
 for (const f of [T.fence, T.fenceV]) tiles.push({ id: f, properties: prop({ castsShadow: true, solid: true }) })
 for (let f = 0; f < 4; f++) tiles.push({ id: T.water + f, properties: prop({ solid: true }), ...(f === 0 && { animation: [0, 1, 2, 3].map((k) => ({ duration: 260, tileid: T.water + k })) }) })
 const step = (value) => [{ name: 'step', type: 'string', value }]
-for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.earth + r * 8 + c, properties: step('grass') })
+for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.earth + r * 8 + c, properties: [...step('grass'), ...prop({ ground: 'grass' })] })
 tiles.push({ id: T.plank, properties: step('wood') })
 tiles.push({ id: T.windowLit, properties: [{ name: 'entity', type: 'string', value: 'window_glow' }] })
 for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) tiles.push({ id: T.cobble + r * 8 + c, properties: prop({ ground: 'cobble' }) })

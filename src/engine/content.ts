@@ -93,7 +93,12 @@ export interface GameDef {
 
 /** maps/<folder>/scene.json: the light, the air and the sounds of one map. */
 /** `amount`, 0 to 1, is how far the ground fades where it fades most. */
-export interface GroundDef { color: string; amount: number }
+export interface GroundDef {
+  color: string
+  amount: number
+  /** Another kind of ground, which grows into this one: thickly where they meet, thinly elsewhere. */
+  overgrown?: string
+}
 
 export interface SceneDef {
   id: string

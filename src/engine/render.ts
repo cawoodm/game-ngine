@@ -4,7 +4,7 @@ import { WebGPURenderer } from 'three/webgpu'
 import { Flatland, Light2D, Sprite2D, TileMap2D, TiledLoader, type SpriteFrame } from 'three-flatland'
 import { DefaultLightEffect, NormalMapProvider } from '@three-flatland/presets'
 import type { Content, EntityDef, Facing, LightDef, SceneDef } from './content'
-import { blend, type Block } from './ground'
+import { blend, spread, type Block } from './ground'
 import { flameTime, flicker, kindle } from './flame'
 import { Rain } from './rain'
 import { Sunshine } from './sunshine'
@@ -103,13 +103,18 @@ export class Renderer {
       // Each value of `ground` names a block, so a tileset can have several; a layer may use one of them.
       const blocks = new Map<string, number[]>()
       for (const [id, tile] of t.tiles) { const name = tile.properties?.ground; if (typeof name === 'string') blocks.set(name, [...(blocks.get(name) ?? []), id]) }
-      for (const [name, ids] of blocks) {
-        const into = scene.ground?.[name]
-        if (!into) continue
-        const cols = ids.map((id) => id % t.columns), rows = ids.map((id) => Math.floor(id / t.columns)), x = Math.min(...cols), y = Math.min(...rows)
-        const block: Block = { x: x * t.tileWidth, y: y * t.tileHeight, w: (Math.max(...cols) - x + 1) * t.tileWidth, h: (Math.max(...rows) - y + 1) * t.tileHeight }
+      const block = (name: string): Block => {
+        const ids = blocks.get(name)!, cols = ids.map((id) => id % t.columns), rows = ids.map((id) => Math.floor(id / t.columns)), x = Math.min(...cols), y = Math.min(...rows)
+        return { x: x * t.tileWidth, y: y * t.tileHeight, w: (Math.max(...cols) - x + 1) * t.tileWidth, h: (Math.max(...rows) - y + 1) * t.tileHeight }
+      }
+      for (const [name, def] of Object.entries(scene.ground ?? {})) {
+        if (!blocks.has(name) || !t.texture) continue
         for (const layer of tiles.getLayers()) {
-          if (layer.data.data.some((gid) => ids.includes(gid - t.firstGid))) blend(layer.material, { w: t.imageWidth, h: t.imageHeight }, block, into)
+          const { width: w, height: h, data: cells } = layer.data
+          const has = (kind: string) => (x: number, y: number) => blocks.get(kind)?.includes(cells[y * w + x]! - t.firstGid) ?? false
+          if (!cells.some((gid) => blocks.get(name)!.includes(gid - t.firstGid))) continue
+          const growth = def.overgrown && blocks.has(def.overgrown) ? { block: block(def.overgrown), near: spread(w, h, has(def.overgrown)), world: { w: w * t.tileWidth, h: h * t.tileHeight } } : undefined
+          blend(layer.material, t.texture, { w: t.imageWidth, h: t.imageHeight }, block(name), def, growth)
         }
       }
     }

@@ -420,6 +420,11 @@
      "name": "step",
      "type": "string",
      "value": "grass"
+    },
+    {
+     "name": "ground",
+     "type": "string",
+     "value": "grass"
     }
    ]
   },
@@ -428,6 +433,11 @@
    "properties": [
     {
      "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -440,6 +450,11 @@
      "name": "step",
      "type": "string",
      "value": "grass"
+    },
+    {
+     "name": "ground",
+     "type": "string",
+     "value": "grass"
     }
    ]
   },
@@ -448,6 +463,11 @@
    "properties": [
     {
      "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -500,6 +520,11 @@
      "name": "step",
      "type": "string",
      "value": "grass"
+    },
+    {
+     "name": "ground",
+     "type": "string",
+     "value": "grass"
     }
    ]
   },
@@ -508,6 +533,11 @@
    "properties": [
     {
      "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -520,6 +550,11 @@
      "name": "step",
      "type": "string",
      "value": "grass"
+    },
+    {
+     "name": "ground",
+     "type": "string",
+     "value": "grass"
     }
    ]
   },
@@ -528,6 +563,11 @@
    "properties": [
     {
      "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -580,6 +620,11 @@
      "name": "step",
      "type": "string",
      "value": "grass"
+    },
+    {
+     "name": "ground",
+     "type": "string",
+     "value": "grass"
     }
    ]
   },
@@ -588,6 +633,11 @@
    "properties": [
     {
      "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -600,6 +650,11 @@
      "name": "step",
      "type": "string",
      "value": "grass"
+    },
+    {
+     "name": "ground",
+     "type": "string",
+     "value": "grass"
     }
    ]
   },
@@ -608,6 +663,11 @@
    "properties": [
     {
      "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -660,6 +720,11 @@
      "name": "step",
      "type": "string",
      "value": "grass"
+    },
+    {
+     "name": "ground",
+     "type": "string",
+     "value": "grass"
     }
    ]
   },
@@ -668,6 +733,11 @@
    "properties": [
     {
      "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }
@@ -680,6 +750,11 @@
      "name": "step",
      "type": "string",
      "value": "grass"
+    },
+    {
+     "name": "ground",
+     "type": "string",
+     "value": "grass"
     }
    ]
   },
@@ -688,6 +763,11 @@
    "properties": [
     {
      "name": "step",
+     "type": "string",
+     "value": "grass"
+    },
+    {
+     "name": "ground",
      "type": "string",
      "value": "grass"
     }

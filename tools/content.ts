@@ -66,7 +66,7 @@ export function loadContent(root: string): Content {
       if (p.name === 'ground') grounds.add(p.value)
       if (p.name === 'entity' && !entities[p.value]) problems.push(`${id}/${source} tile ${t.id}: no entity folder called "${p.value}"`)
     }
-    for (const name of Object.keys(scenes[id]!.ground ?? {})) if (!grounds.has(name)) problems.push(`${id}/scene.json: no tile has the ground "${name}"`)
+    for (const name of Object.entries(scenes[id]!.ground ?? {}).flatMap(([n, g]) => (g.overgrown ? [n, g.overgrown] : [n]))) if (!grounds.has(name)) problems.push(`${id}/scene.json: no tile has the ground "${name}"`)
     if (!here.has(game.player)) problems.push(`${id}: the player entity "${game.player}" is not placed`)
   }
   if (!scenes[game.map]) problems.push(`game.json: no map folder called "${game.map}"`)
